@@ -25,7 +25,7 @@
 import { Readable } from 'node:stream';
 
 export const REGION = 'ap-southeast-1';
-export const ORIGIN = 'https://afterimage-kiroween.vercel.app';
+export const ORIGIN = 'https://site.afterimage.example';
 export const NAMES = Object.freeze({
   customers: 'AfterimageDev-Customers1A2B3C4D-XYZ',
   analytics: 'AfterimageDev-CustomerAnalytics5E6F-XYZ',

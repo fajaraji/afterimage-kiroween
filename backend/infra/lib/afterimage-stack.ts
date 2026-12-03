@@ -80,7 +80,7 @@ const SNAPSHOT_KEYS = 'cases/*/snapshots/*';
 const CASE_KEYS = 'cases/*';
 
 export interface AfterimageStackProps extends StackProps {
-  /** The one exact frontend origin allowed by CORS, e.g. `https://afterimage-kiroween.vercel.app`. */
+  /** The one exact frontend origin allowed by CORS, e.g. `https://site.afterimage.example`. */
   readonly frontendOrigin: string;
   /** Global cap on active cases, 1 to 2000. Default `MAX_ACTIVE_CASES`. */
   readonly maxActiveCases?: number;

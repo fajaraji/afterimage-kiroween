@@ -381,7 +381,7 @@ describe('route Lambdas over the AWS adapters (spec 06 task 8.2)', () => {
     const id = asCase(created).id;
     const seen = s.aws.requests.length;
     const envelope = JSON.stringify({ commandId: randomUUID(), expectedRevision: 0, command: { type: 'erase-primary' } });
-    for (const origin of ['https://evil.example', 'null', `${ORIGIN}.evil.example`, 'http://afterimage-kiroween.vercel.app']) {
+    for (const origin of ['https://evil.example', 'null', `${ORIGIN}.evil.example`, 'http://site.afterimage.example']) {
       for (const r of [
         await s.create(event('POST /cases', { body: '{}', origin })),
         await s.get(event('GET /cases/{id}', { id, origin })),
@@ -462,7 +462,7 @@ describe('configuration fails closed (spec 06 task 8.2)', () => {
     },
   );
 
-  it.each(['*', `${ORIGIN}/`, 'http://afterimage-kiroween.vercel.app', 'afterimage-kiroween.vercel.app', `${ORIGIN},https://evil.example`])(
+  it.each(['*', `${ORIGIN}/`, 'http://site.afterimage.example', 'site.afterimage.example', `${ORIGIN},https://evil.example`])(
     'refuses FRONTEND_ORIGIN %j',
     async (origin) => {
       const s = setup({ env: { get: { FRONTEND_ORIGIN: origin } } });
