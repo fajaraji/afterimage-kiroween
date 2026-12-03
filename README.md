@@ -1,6 +1,6 @@
 # Afterimage
 
-[Open the visual demo on Vercel](https://afterimage-kiroween.vercel.app/)
+[Open the AWS-hosted demo, served by S3 and CloudFront](https://d3gqz5mr2cdh01.cloudfront.net)
 
 Afterimage follows one fictional erasure request through a primary database, an analytics replica, a file export and a backup snapshot. Surviving copies appear as ghosts on an illustrated cemetery map. A read that confirms absence places a headstone. Restoring a retained snapshot reveals which record returned and why.
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Next.js. Run `npm test` for the evidence-state tests, `npm run typecheck` for TypeScript, and `npm run build` for a production static export in `out/`. Vercel can deploy the project from the repository root. Any static host, including Cloudflare Pages, can serve the exported directory.
+Open the local address printed by Next.js. Run `npm test` for the evidence-state tests, `npm run typecheck` for TypeScript, and `npm run build` for a production static export in `out/`. The AWS-hosted demo is this static export, built with `NEXT_PUBLIC_AFTERIMAGE_API_BASE` set to the site URL and uploaded to the site bucket behind CloudFront (see "Frontend hosting" in [backend/infra/README.md](backend/infra/README.md)). Any static host, including Cloudflare Pages, can serve the exported directory.
 
 ## Try the case
 
