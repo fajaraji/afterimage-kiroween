@@ -26,6 +26,12 @@ jobs:
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - name: Verify workspace
         run: npm run validate:starter
+      - name: Build shared packages
+        # Workspace packages resolve through dist/, so build them in dependency order first.
+        run: |
+          npm run build -w @afterimage/contracts
+          npm run build -w @afterimage/aws-adapters
+          npm run build -w @afterimage/api
       - name: Typecheck
         run: npm run typecheck
       - name: Test
