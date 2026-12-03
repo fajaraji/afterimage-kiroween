@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "case-fixture-0001",
+  "revision": 1,
+  "reference": "ER-017",
+  "subject": {
+    "name": "Evelyn Marlow",
+    "id": "CUS-0713"
+  },
+  "startedAt": "2026-10-31T00:00:00.000Z",
+  "erasureRequested": true,
+  "stores": [
+    {
+      "id": "primary",
+      "resource": "customers",
+      "finding": "unchecked",
+      "pendingCheck": true,
+      "checkedAt": null,
+      "sourceId": null
+    },
+    {
+      "id": "analytics",
+      "resource": "customer-analytics",
+      "finding": "unchecked",
+      "pendingCheck": false,
+      "checkedAt": null,
+      "sourceId": "primary"
+    },
+    {
+      "id": "export",
+      "resource": "exports/customers.csv",
+      "finding": "unchecked",
+      "pendingCheck": false,
+      "checkedAt": null,
+      "sourceId": "primary"
+    },
+    {
+      "id": "backup",
+      "resource": "snapshots/SNP-0042",
+      "finding": "unchecked",
+      "pendingCheck": false,
+      "checkedAt": null,
+      "sourceId": "primary"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-10-31T00:00:00.000Z",
+      "kind": "opened",
+      "title": "Case opened",
+      "detail": "A fictional customer record was seeded across four storage locations.",
+      "store": null
+    },
+    {
+      "seq": 2,
+      "at": "2026-10-31T00:00:01.000Z",
+      "kind": "erasure",
+      "title": "Primary erasure requested",
+      "detail": "The active record was removed. A new inspection is due.",
+      "store": "primary"
+    }
+  ]
+}

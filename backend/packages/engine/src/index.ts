@@ -3,6 +3,8 @@
  * It does not query stores, execute deletion, run scenarios, or prove erasure.
  */
 export type Observation = { storeId: string; state: 'PRESENT' | 'ABSENT' | 'UNKNOWN' };
+export { toFinding } from './finding.js';
+export type { Finding, StoreFinding, FindingObservation } from './finding.js';
 export type Verdict = 'PASS' | 'FAIL' | 'UNKNOWN';
 
 export function reduceObservedDeletion(

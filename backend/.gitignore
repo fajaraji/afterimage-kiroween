@@ -1,6 +1,8 @@
 node_modules/
 dist/
 build/
+cdk.out/
+cdk.context.json
 coverage/
 *.log
 .env

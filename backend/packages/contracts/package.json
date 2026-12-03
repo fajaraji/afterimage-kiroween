@@ -8,7 +8,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.json",
-    "test": "tsc -p tsconfig.json && node --test src/contracts.test.mjs"
+    "test": "tsc -p tsconfig.json && node --test src/contracts.test.mjs src/casefile.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.0"

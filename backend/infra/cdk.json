@@ -1,0 +1,12 @@
+{
+  "build": "npx tsc -p tsconfig.build.json",
+  "app": "node dist/bin/afterimage.js",
+  "output": "cdk.out",
+  "versionReporting": false,
+  "notices": false,
+  "context": {
+    "cli-telemetry": false,
+    "afterimage:frontendOrigin": "https://d3gqz5mr2cdh01.cloudfront.net",
+    "afterimage:budgetUsd": 5
+  }
+}

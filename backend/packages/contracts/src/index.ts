@@ -1,5 +1,10 @@
 /** Shared types. Runtime parsers live in ./validate.ts and are re-exported below. */
 export * from './validate.js';
+export * from './casefile.js';
+export type * from './case-stores.js';
+export * from './case-state.js';
+export * from './case-state-conformance.js';
+export * from './limits.js';
 export type ObservationState = 'PRESENT' | 'ABSENT' | 'UNKNOWN';
 export type AssertionVerdict = 'PASS' | 'FAIL' | 'UNKNOWN';
 export type ConsumerMode = 'unsafe' | 'protected';
