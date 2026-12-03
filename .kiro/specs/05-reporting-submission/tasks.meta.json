@@ -1,0 +1,70 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "4. Update `audit-submission.mjs` to the Costume Contest checks and run it. (REPORT-5,6)": [
+      {
+        "executionId": "801b1b6d-b252-42f2-9110-2381f151e84d",
+        "chatSessionId": "sess_4670416d-644e-4f97-bfa3-93f080a97ef2",
+        "timestamp": 1796286944949
+      },
+      {
+        "executionId": "f15c8895-3804-4f09-a1a9-9082c9b64c7b",
+        "chatSessionId": "sess_94d08e94-b126-4afa-a82c-fd2499e9ce01",
+        "timestamp": 1796288238947
+      },
+      {
+        "executionId": "f15c8895-3804-4f09-a1a9-9082c9b64c7b",
+        "chatSessionId": "sess_94d08e94-b126-4afa-a82c-fd2499e9ce01",
+        "timestamp": 1796288523240
+      }
+    ],
+    "1. Make restore events carry before and after primary reads with UTC time, `seq`, store and result. (REPORT-1,2)": [
+      {
+        "executionId": "97cf2514-6059-4a9d-be45-a0cd75b7ce9f",
+        "chatSessionId": "sess_27aeaadb-1fed-4505-97cc-cb3f6a283e35",
+        "timestamp": 1796288941246
+      },
+      {
+        "executionId": "97cf2514-6059-4a9d-be45-a0cd75b7ce9f",
+        "chatSessionId": "sess_27aeaadb-1fed-4505-97cc-cb3f6a283e35",
+        "timestamp": 1796289471793
+      }
+    ],
+    "2. Add a test that no response or event contains an ARN, account ID or secret. (REPORT-3)": [
+      {
+        "executionId": "01738c6d-470a-4d2b-b0f4-991948203236",
+        "chatSessionId": "sess_548756bf-192e-4c0c-9747-f2f0ce4bc4d1",
+        "timestamp": 1796291408252
+      },
+      {
+        "executionId": "01738c6d-470a-4d2b-b0f4-991948203236",
+        "chatSessionId": "sess_548756bf-192e-4c0c-9747-f2f0ce4bc4d1",
+        "timestamp": 1796291763783
+      }
+    ],
+    "3. Add a sanitized evidence export script for one case. (REPORT-4)": [
+      {
+        "executionId": "632082f5-ee31-4d4d-87a9-f6c0cae3c02b",
+        "chatSessionId": "sess_f1a68158-3957-4305-9e36-4bab09a12331",
+        "timestamp": 1796294000111
+      },
+      {
+        "executionId": "632082f5-ee31-4d4d-87a9-f6c0cae3c02b",
+        "chatSessionId": "sess_f1a68158-3957-4305-9e36-4bab09a12331",
+        "timestamp": 1796295688528
+      }
+    ],
+    "5. Write `docs/BUILD_LOG.md` entries from real Kiro sessions and AWS runs. (REPORT-5)": [
+      {
+        "executionId": "2831c10f-8795-42f0-a11c-90957ec54ef8",
+        "chatSessionId": "sess_8c0c4b52-737d-4ecf-904f-b36937f266bc",
+        "timestamp": 1796295986944
+      },
+      {
+        "executionId": "2831c10f-8795-42f0-a11c-90957ec54ef8",
+        "chatSessionId": "sess_8c0c4b52-737d-4ecf-904f-b36937f266bc",
+        "timestamp": 1796297715596
+      }
+    ]
+  }
+}

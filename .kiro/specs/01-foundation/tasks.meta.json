@@ -62,6 +62,30 @@
         "chatSessionId": "sess_5064abd9-e62b-4b89-b4ca-72f9b0e7ee41",
         "timestamp": 1794733061217
       }
+    ],
+    "9. Add a pure finding mapping from observation to `unchecked | found | clear | unreachable` with `pendingCheck`, with tests for each case including failed reads. (FOUNDATION-6)": [
+      {
+        "executionId": "eeab71d9-0180-4580-a0f1-2678d5607a9f",
+        "chatSessionId": "sess_9e4f8081-d857-4618-89c4-58138c0d5ea3",
+        "timestamp": 1795716623404
+      },
+      {
+        "executionId": "eeab71d9-0180-4580-a0f1-2678d5607a9f",
+        "chatSessionId": "sess_9e4f8081-d857-4618-89c4-58138c0d5ea3",
+        "timestamp": 1795716734391
+      }
+    ],
+    "10. Add the `CaseFile` contract and runtime validator in `packages/contracts`, with a test that validates fixtures copied from `startDemo` and `runDemo`. (FOUNDATION-7)": [
+      {
+        "executionId": "ea3b04d5-d665-494f-b848-919d733b43eb",
+        "chatSessionId": "sess_5ac3d69d-3a0e-4ad7-b179-0c8174c34a68",
+        "timestamp": 1795717015272
+      },
+      {
+        "executionId": "ea3b04d5-d665-494f-b848-919d733b43eb",
+        "chatSessionId": "sess_5ac3d69d-3a0e-4ad7-b179-0c8174c34a68",
+        "timestamp": 1795717163964
+      }
     ]
   }
 }

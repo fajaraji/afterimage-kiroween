@@ -1,5 +1,5 @@
 # 02 — Case commands and verified restore
-**Priority:** P0 · **Status:** not implemented · **Method:** requirements-first (EARS).
+**Priority:** P0 · **Status:** partly implemented, local and in memory only (see `tasks.md`) · **Method:** requirements-first (EARS).
 (The folder name is kept so Kiro history and links stay stable.)
 
 Source of truth: `docs/backend-contract.md`, `docs/backend-handoff.md` (restore flow, "Kapan hantu muncul?"), `lib/case.ts` (`runDemo`), `lib/trace.ts`.

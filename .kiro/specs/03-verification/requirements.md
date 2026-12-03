@@ -1,5 +1,5 @@
 # 03 — Independent verification and evidence
-**Priority:** P0 · **Status:** not implemented · **Method:** requirements-first (EARS).
+**Priority:** P0 · **Status:** partly implemented, local and in memory only (see `tasks.md`) · **Method:** requirements-first (EARS).
 (The folder name is kept from the earlier plan; see spec 01 for the finding model.)
 
 ## User story

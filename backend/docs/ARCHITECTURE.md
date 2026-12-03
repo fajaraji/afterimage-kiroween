@@ -1,8 +1,8 @@
 # Architecture
-Source of truth for behavior: `../../docs/backend-contract.md`, `../../docs/backend-handoff.md` and `../../lib/case.ts`. Detailed design is in the specs under `.kiro/specs/` (01, 02, 03, 05, 06). Nothing here is deployed yet.
+Source of truth for behavior: `../../docs/backend-contract.md`, `../../docs/backend-handoff.md` and `../../lib/case.ts`. Detailed design is in the specs under `.kiro/specs/` (01, 02, 03, 05, 06). The stack below, `AfterimageDev`, is deployed to a sandbox AWS account in `ap-southeast-1` (spec 06 tasks 8.4 and 10.2), with the site at https://d3gqz5mr2cdh01.cloudfront.net. `BUILD_LOG.md` records what has been checked there; the browser check through CloudFront (task 10.3) has not run.
 
 ```text
-Browser (Next.js on Vercel)
+Browser -> CloudFront (Next.js static export from S3; /cases and /cases/* to the API; spec 06 task 10)
    |  POST /cases, GET /cases/{id}, POST /cases/{id}/commands   (no cookies; case ID is the credential)
    v
 API Gateway HTTP API  ->  Lambda handlers  ->  engine (pure command logic)
@@ -19,9 +19,10 @@ API Gateway HTTP API  ->  Lambda handlers  ->  engine (pure command logic)
 ## Packages (`backend/`)
 - `packages/contracts`: request and response shapes, runtime parsers, the `CaseFile` contract.
 - `packages/engine`: pure logic and in-memory adapters for tests.
-- `packages/aws-adapters`: DynamoDB and S3 adapters behind small client interfaces.
+- `packages/aws-adapters`: DynamoDB and S3 store adapters (spec 06 task 4, tested against fakes and run on AWS in task 9). Keys come from the case ID: `pk` = `CASE#{caseId}`, `sk` = `SUBJECT#CUS-0713` in Customers and CustomerAnalytics; `cases/{caseId}/exports/customers.csv` and `cases/{caseId}/snapshots/SNP-0042.json` in the one versioned bucket. The writer uses the Lambda role; the reader's clients sign with the assumed `VerifierRole`. The backup is read by the `VersionId` recorded at seed. The `StoreReader`/`StoreWriter` interfaces are in `packages/contracts`.
 - `apps/api`: local Fastify dev shell serving the same routes with in-memory adapters.
-- `infra/`: CDK v2 app (spec 06).
+- `apps/lambdas`: Lambda entry points. The three routes run the same handler as the local shell (`@afterimage/api/handler`) with the AWS adapters as ports: case state for GET only, the seed writer and active-case cap for create, and writer, verifier-role reader, journal and cap for commands (spec 06 task 8.2, tested against in-process fakes and run on AWS in task 9). Bundled with `@aws-sdk/*` external, so they use the runtime's AWS SDK v3.
+- `infra/`: CDK v2 app (spec 06). Deployed as the stack `AfterimageDev` to a sandbox account (tasks 8.4 and 10.2). One IAM role per Lambda; the commands Lambda reads stores only through a read-only verifier role it assumes. Role table in `infra/README.md`.
 
 ## Rules
 - A finding comes only from a direct read of its store. A failed read is `unreachable`.
