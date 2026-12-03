@@ -201,7 +201,7 @@
         "timestamp": 1796223436753
       }
     ],
-    "10.5 Close the task 10.2 follow-ups (owner decision, 2026-12-02): set the `cdk.json` default `afterimage:frontendOrigin` to the `SiteUrl` and confirm it with a `cdk diff` without `-c afterimage:frontendOrigin` that shows no differences; check the `Content-Type` of every site object through CloudFront and fix wrong ones with an in-place copy and an invalidation of those paths only; delete change sets that `cdk diff` left unexecuted on `AfterimageDev`; replace the Vercel texts listed in request 4 of `backend/docs/FRONTEND-REQUESTS.md` (frontend-owned; the frontend owner reviews them in the PR); note in `infra/README.md` that long AWS commands write their output to a file. Record each step in `backend/docs/BUILD_LOG.md` with no account ID or email address. (AWS-4,9,11)": [
+    "10.5 Close the task 10.2 follow-ups (owner decision, 2026-12-02): set the `cdk.json` default `afterimage:frontendOrigin` to the `SiteUrl` and confirm it with a `cdk diff` without `-c afterimage:frontendOrigin` that shows no differences; check the `Content-Type` of every site object through CloudFront and fix wrong ones with an in-place copy and an invalidation of those paths only; delete change sets that `cdk diff` left unexecuted on `AfterimageDev`; replace the earlier hosting texts listed in request 4 of `backend/docs/FRONTEND-REQUESTS.md` (frontend-owned; the frontend owner reviews them in the PR); note in `infra/README.md` that long AWS commands write their output to a file. Record each step in `backend/docs/BUILD_LOG.md` with no account ID or email address. (AWS-4,9,11)": [
       {
         "executionId": "66c21ebd-f287-4088-9816-9c5f2c875b9c",
         "chatSessionId": "sess_c0292bbe-c7cc-4de3-8ae5-c8cf1ea599c5",

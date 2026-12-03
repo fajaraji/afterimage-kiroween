@@ -12,7 +12,7 @@ import { API_THROTTLE, AfterimageStack, LAMBDA_BUNDLING, MAX_ACTIVE_CASES, TTL_A
 import { BUDGET_EMAIL_CONTEXT, BUDGET_USD_CONTEXT, parseBudgetEmail, parseBudgetUsd } from '../lib/budget';
 import { FRONTEND_ORIGIN_CONTEXT, parseFrontendOrigin } from '../lib/frontend-origin';
 
-const ORIGIN = 'https://afterimage-kiroween.vercel.app';
+const ORIGIN = 'https://site.afterimage.example';
 /** Fictional address on a reserved example domain (RFC 2606). Never put a real address in tests or docs. */
 const BUDGET_EMAIL = 'owner@example.com';
 /** Differs from the cdk.json default (5) so the tests can tell the configured amount from the default. */
@@ -173,7 +173,7 @@ describe('frontend origin (AWS-4)', () => {
     expect(parseFrontendOrigin(origin)).toBe(origin);
   });
 
-  it.each([undefined, '', '*', 'https://*.vercel.app', `${ORIGIN}/`, `${ORIGIN}/app`, 'http://afterimage.example.org', 'ftp://localhost', 'null'])(
+  it.each([undefined, '', '*', 'https://*.afterimage.example', `${ORIGIN}/`, `${ORIGIN}/app`, 'http://afterimage.example.org', 'ftp://localhost', 'null'])(
     'rejects %s',
     (origin) => {
       expect(() => parseFrontendOrigin(origin)).toThrow(/frontend origin/i);

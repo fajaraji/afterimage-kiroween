@@ -198,7 +198,7 @@ Scope: budgets work on billing data, and user-defined tags only appear in billin
 
 ## Frontend hosting (task 10.1, AWS-11)
 
-Template-tested in `test/afterimage-stack.test.ts` ("frontend hosting") and deployed in task 10.2, with the site uploaded (`docs/BUILD_LOG.md`, task 10.2 gates 2 and 3). Task 10.3 checks it in a browser; it has not run. The site is hosted on AWS only. The Vercel demo belongs to the frontend owner and is replaced as the judge URL after task 10.
+Template-tested in `test/afterimage-stack.test.ts` ("frontend hosting") and deployed in task 10.2, with the site uploaded (`docs/BUILD_LOG.md`, task 10.2 gates 2 and 3). Task 10.3 checked it in a browser on 2026-12-02 and 2026-12-03 (`docs/BUILD_LOG.md`). The site is hosted on AWS only, and its URL is the judge URL.
 
 One address, `https://<id>.cloudfront.net` (output `SiteUrl`):
 
