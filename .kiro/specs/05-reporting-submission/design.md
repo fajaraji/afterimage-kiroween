@@ -1,0 +1,2 @@
+# Design — 05
+Backend writes English event `detail` per spec 03. A script (`backend/scripts/`) exports one case's `CaseFile` and read evidence to a sanitized JSON file. Submission checks use `backend/scripts/audit-submission.mjs` and `docs/BUILD_LOG.md`. The 2:45 storyboard is in `docs/backend-handoff.md`.

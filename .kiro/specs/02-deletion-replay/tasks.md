@@ -1,0 +1,17 @@
+# Tasks — 02 Case commands and verified restore
+- [x] 1. Add the command envelope parser (`commandId`, `expectedRevision`, five command types) with rejection tests for unknown types and extra fields. (CMD-1,2,3, FOUNDATION-3)
+- [x] 2. Implement `applyCommand` for `erase-primary`, `scan`, `erase-copy` and `inspect` against in-memory adapters, including revision increment and increasing `seq`. (CMD-1,2,3,5)
+- [x] 3. Add `commandId` deduplication and stale-revision 409 with tests for retry, conflict and no extra events. (CMD-4,5)
+- [ ] 4. Implement restore preconditions and refusal when primary is not clear or backup is clear. (CMD-6)
+  - Refusal is tested (primary pending; backup unreachable, pending or clear). Open: the check uses the last recorded findings and does not re-read primary and backup first, as CMD-6 requires.
+- [ ] 5. Implement restore import with conditional write, restore journal, verifying read and the `return` event, with tests for a matching read. (CMD-7,8)
+  - Journal, verifying read and `return` are done. Open: conditional import by `VersionId` (CMD-7, AWS adapters), and matching subject, record tag and import reference on the verifying read (CMD-8).
+- [ ] 6. Add failure tests: import succeeds but verification read fails, read returns another subject or tag, and wrong source. No `return` in any of them. (CMD-9)
+  - Done: verifying read fails; import reports success but the read finds nothing. Open: another subject or tag, and wrong source, which need reads that return the record's identity.
+- [x] 7. Add retry-after-write resume test: second delivery verifies without importing again. (CMD-10)
+- [x] 8. After a verified `return`, set analytics `pendingCheck: true` without changing its finding, and test that a later `inspect` reports the actual read. (CMD-11)
+- [x] 9. Enforce the state rules in `runDemo` with HTTP 422 and short codes, with tests that a refused command changes nothing, including the revision. (CMD-12)
+- [ ] 10. Implement `erase-copy` on `backup` by deleting the exact snapshot `VersionId`; test that a later read of that version is absent and that restore is then refused. (CMD-13)
+  - In memory, erasing the backup copy, rechecking it as clear and the refused restore are tested. Open: exact `VersionId` deletion, which only the S3 adapter can prove.
+- [ ] 11. Compare outputs with `runDemo` snapshots for the five evaluation scenarios in `docs/backend-handoff.md`. (CMD-1 to CMD-13)
+  - Expected difference: after a verified `return`, the backend sets analytics `pendingCheck: true` (CMD-11) and `runDemo` does not.

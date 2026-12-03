@@ -1,0 +1,40 @@
+name: Afterimage backend quality gate
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - '.kiro/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.kiro/**'
+      - '.github/workflows/backend-ci.yml'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Verify workspace
+        run: npm run validate:starter
+      - name: Build shared packages
+        # Workspace packages resolve through dist/, so build them in dependency order first.
+        run: |
+          npm run build -w @afterimage/contracts
+          npm run build -w @afterimage/aws-adapters
+          npm run build -w @afterimage/api
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build

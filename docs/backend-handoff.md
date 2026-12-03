@@ -2,7 +2,7 @@
 
 Afterimage mengikuti satu pelanggan fiktif yang meminta penghapusan. Pengunjung menghapus data utama, membaca empat tempat penyimpanan, lalu mencoba memulihkan backup. Hantu berarti pembacaan menemukan salinan. Nisan berarti pembacaan memastikan data absen di lokasi itu pada waktu tertentu. Adegan puncak Costume Contest bergantung pada dua peristiwa terpisah, yaitu impor backup dan pembacaan yang membuktikan data kembali.
 
-Frontend dibangun dengan Codex. Bagianmu adalah membangun backend AWS dengan Kiro dan mengevaluasi apakah pengalaman di browser sesuai dengan bukti di penyimpanan. Demo publik saat ini memakai simulasi per tab. [Coba Afterimage](https://afterimage-kiroween.vercel.app/)
+Frontend dibangun dengan Codex. Bagianmu adalah membangun backend AWS dengan Kiro dan mengevaluasi apakah pengalaman di browser sesuai dengan bukti di penyimpanan. Demo publik di-host di AWS, disajikan dari S3 melalui CloudFront, dan dibangun dengan alamat API yang sama dengan alamat situsnya. [Coba demo Afterimage di AWS](https://d3gqz5mr2cdh01.cloudfront.net)
 
 ## Alur AWS untuk video juri
 
@@ -24,7 +24,7 @@ Kerjakan berurutan. Setiap tiket memiliki kriteria penerimaan. Pakai kasus baru 
 
 1. **Sebelum dihapus.** Gunakan pasangan `caseId` dan `subjectId` sebagai identitas record. Buat satu penanda acak per kasus, misalnya `recordTag`, sebagai bagian dari payload fiktif. Baca item awal dari DynamoDB dan simpan payload itu ke S3 dengan versioning aktif. Catat key dan `VersionId` aktual dari hasil penulisan. Tunggu sampai salinan awal siap sebelum merekam.
 2. **Buktikan primary kosong.** Sesudah `DeleteItem`, biarkan status menunggu pemeriksaan. Lakukan `GetItem(ConsistentRead=true)` pada **tabel dasar, region dan kunci yang sama**. Respons sukses tanpa `Item` menghasilkan `clear` dengan waktu baca UTC. Tampilkan juga hasil `GetObject` untuk versi backup yang masih memuat subjek dan penandanya. Kegagalan akses atau timeout tetap belum terverifikasi. [DynamoDB GetItem](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_GetItem.html) · [S3 GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)
-3. **Pulihkan dari objek yang ditunjuk.** Saat menerima `restore`, validasi sesi dan versi kasus. Ambil bytes melalui `GetObject(Key, VersionId)`, cocokkan kasus dan subjek, lalu tulis payload hasil pembacaan itu ke primary dengan syarat item masih kosong. Kaitkan operasi dengan `commandId` dan referensi impor. Cara ini mencegah record yang sudah muncul dari penulis lain dianggap hasil restore. Simpan kemajuan perintah agar retry setelah penulisan bisa melanjutkan verifikasi tanpa mengimpor ulang.
+3. **Pulihkan dari objek yang ditunjuk.** Saat menerima `restore`, validasi ID dan versi kasus. Ambil bytes melalui `GetObject(Key, VersionId)`, cocokkan kasus dan subjek, lalu tulis payload hasil pembacaan itu ke primary dengan syarat item masih kosong. Kaitkan operasi dengan `commandId` dan referensi impor. Cara ini mencegah record yang sudah muncul dari penulis lain dianggap hasil restore. Simpan kemajuan perintah agar retry setelah penulisan bisa melanjutkan verifikasi tanpa mengimpor ulang.
 4. **Buktikan record kembali.** Setelah penulisan, lakukan `GetItem` strongly consistent yang baru. Bandingkan identitas dan penanda hasil **baca target** dengan hasil **baca versi S3**, serta cocokkan referensi impor pada item target dengan operasi ini. Simpan jejak berurutan berisi ID kasus, subjek, versi snapshot, `commandId`, hasil baca dan waktu UTC. Untuk video, gunakan referensi singkat yang bisa dicocokkan dengan versi penuh pada lampiran run. Isi `event.detail` dalam bahasa Inggris agar laporan saat ini langsung bisa menampilkan bukti tersebut.
 
 ### Kapan hantu muncul?
@@ -75,8 +75,8 @@ Frontend mengambil perbandingan dari `events` milik impor terakhir. Sertakan lok
 
 | Bagian | Yang dipakai frontend |
 | --- | --- |
-| Membuat atau mereset kasus | `POST /cases` dengan badan `{}` membuat kasus baru milik sesi pengunjung. |
-| Memuat ulang | `GET /cases/{id}` memuat revisi terbaru. Tab menyimpan ID, server memeriksa kepemilikan. |
+| Membuat atau mereset kasus | `POST /cases` dengan badan `{}` membuat kasus baru. ID kasus adalah kredensial akses. |
+| Memuat ulang | `GET /cases/{id}` memuat revisi terbaru. Halaman menyimpan ID hanya di memori, sehingga memuat ulang halaman membuka kasus baru. ID tidak dikenal atau kedaluwarsa menghasilkan 404. |
 | Mengubah kasus | `POST /cases/{id}/commands` menerima `commandId`, `expectedRevision`, dan `command`. Kelima perintah adalah `erase-primary`, `scan`, `erase-copy`, `inspect`, dan `restore`. Dua perintah per lokasi membawa `store`. |
 | Respons sukses | Ketiga endpoint mengembalikan objek `CaseFile` lengkap langsung pada akar JSON. Semua respons memuat empat lokasi, revisi, dan riwayat terurut. |
 | Bukti | `finding`, `pendingCheck`, `checkedAt`, dan `sourceId` mengisi peta, hitungan, dan sertifikat. `events[].seq` meningkat dan waktu memakai ISO 8601 UTC. |
@@ -105,7 +105,7 @@ npm test
 npm run dev
 ```
 
-Buka alamat lokal yang dicetak Next.js. Header memakai **Connected workspace** sesudah adapter diaktifkan. Pada layar sempit labelnya **Connected**. Di Vercel, isi variabel yang sama pada lingkungan Preview dan lakukan build ulang. Sertakan hanya URL publik API dalam variabel frontend.
+Buka alamat lokal yang dicetak Next.js. Header memakai **Connected workspace** sesudah adapter diaktifkan. Pada layar sempit labelnya **Connected**. Untuk demo yang di-host di AWS, frontend dibangun sebagai static export dengan `NEXT_PUBLIC_AFTERIMAGE_API_BASE` berisi URL situs, lalu folder `out/` diunggah ke bucket situs di belakang CloudFront. Lihat bagian "Frontend hosting" di [backend/infra/README.md](../backend/infra/README.md). Sertakan hanya URL publik API dalam variabel frontend.
 
 Adapter mengirim cookie sesi pada setiap permintaan. Atur CORS, yaitu izin akses browser antar-origin, untuk alamat frontend lokal atau preview yang sedang diuji. Dukung `OPTIONS`, `GET`, `POST`, header `Content-Type`, dan credential. Uji pembuatan serta pembacaan kasus pada browser target. Cookie lintas situs dapat dibatasi browser, sehingga domain frontend dan API dalam situs yang sama layak dipilih tim. [Kontrak browser](backend-contract.md) · [Dokumentasi CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
 
@@ -115,9 +115,9 @@ Jalankan kasus baru untuk setiap cabang yang mengubah isi penyimpanan. Catat rev
 
 | Percobaan | Hasil yang harus bisa ditunjukkan |
 | --- | --- |
-| Hapus primary, lalu pindai | Sebelum pindai muncul *Recheck needed*. Setelah pindai normal terdapat 1 clear dan 3 found. |
-| Pulihkan langsung dari tombol utama, lalu buka sertifikat | Setelah pindai terdapat 1 clear dan 3 found. Setelah impor dan baca primary, keempat lokasi di simulator berisi salinan. Periksa urutan `restore` → `return`, sumber, dan waktu baca. |
-| Bersihkan replika dan ekspor, pertahankan backup, lalu pulihkan | Sesaat sebelum restore terdapat 3 clear dan 1 found. Setelah impor dan konfirmasi, primary menampilkan *Resurrected* dengan sumber backup. Pada alur contoh hasilnya 2 clear dan 2 found. Catat bila perilaku replikasi di AWS menghasilkan salinan tambahan dan periksa ulang lokasi terkait. |
+| Hapus primary, lalu pindai | Sebelum pindai muncul *Recheck needed*. Setelah pindai normal terdapat 1 clear dan 3 found. Di AWS, Lambda replika menulis penanda hapus (tombstone) di tabel analytics sekitar 1 detik setelah primary dihapus, sehingga pindai menghasilkan 2 clear (primary, replika) dan 2 found (ekspor, backup). |
+| Pulihkan langsung dari tombol utama, lalu buka sertifikat | Setelah pindai terdapat 1 clear dan 3 found. Setelah impor dan baca primary, keempat lokasi di simulator berisi salinan. Periksa urutan `restore` → `return`, sumber, dan waktu baca. Di AWS, pindai menghasilkan 2 clear dan 2 found, lalu Lambda replika menyalin record yang dipulihkan ke analytics, sehingga keempat lokasi berisi salinan setelah replika diperiksa ulang. |
+| Bersihkan replika dan ekspor, pertahankan backup, lalu pulihkan | Sesaat sebelum restore terdapat 3 clear dan 1 found. Setelah impor dan konfirmasi, primary menampilkan *Resurrected* dengan sumber backup. Pada alur contoh hasilnya 2 clear dan 2 found. Catat bila perilaku replikasi di AWS menghasilkan salinan tambahan dan periksa ulang lokasi terkait. Di AWS, replika sudah clear setelah pindai sehingga penghapusannya ditolak dengan 422 `INSPECT_FIRST` dan cukup ekspor yang dihapus, lalu setelah restore Lambda replika menyalin record ke analytics lagi, sehingga pemeriksaan ulang menghasilkan 1 clear (ekspor) dan 3 found. |
 | Hilangkan backup dan periksa ulang | Saat backup sudah terverifikasi kosong, server menolak pemulihan. Empat pembacaan yang semuanya kosong dapat menghasilkan empat lokasi *Verified clear*. |
 | Gagalkan satu pembacaan | Lokasi tersebut muncul sebagai *Out of scope* atau masih menunggu pemeriksaan. Sertifikat tetap menyebut cakupannya. Impor yang gagal dikonfirmasi memiliki event impor tanpa event `return`. |
 | Ulangi perintah dan buat konflik | Kirim ulang envelope yang identik, lalu kirim perintah baru dengan revisi lama. Pengulangan tidak menambah event. Perintah baru menerima 409. Setelah **Reload case**, revisi cocok dengan server. |

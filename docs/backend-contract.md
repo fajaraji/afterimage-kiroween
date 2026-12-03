@@ -10,7 +10,7 @@ The frontend implements a browser-local demo and an HTTP adapter in `lib/gateway
 | GET /cases/{id} | No body | Return the latest snapshot |
 | POST /cases/{id}/commands | Command envelope below | Return the complete updated snapshot after the operation |
 
-Reset creates a new case. Resolve case ownership on the server using a visitor session. The browser includes credentials with every request and keeps the case ID in tab-scoped storage. For cross-origin deployments, configure CORS for the exact frontend origin, allow credentialed GET/POST/OPTIONS requests and the Content-Type header. The session cookie must work with the deployment's site relationship. A same-site API hostname avoids browser restrictions on third-party cookies.
+Reset creates a new case. The case ID is the access credential and is kept in memory only, so each page load opens a new case. Unknown or expired IDs return 404. The backend sets no cookies. For cross-origin deployments, configure CORS for the exact frontend origin and allow GET/POST/OPTIONS and the Content-Type header.
 
 ```json
 {
@@ -37,3 +37,4 @@ Store IDs are primary, analytics, export and backup. A store can be unchecked, f
 Set sourceId to the originating store when known. The main demo uses snapshot SNP-0042. For connected cases put the actual snapshot identifier and cause in event.detail. Return an event with kind return only after verifying that the primary actually contains the restored record. A subsequently erased and rechecked copy can become clear again; retain the earlier restoration events.
 
 The complete response shape is the exported CaseFile type. Integration tests can use the snapshot from startDemo and runDemo as test fixtures. The server owns inspection results and access to AWS. All user-visible timestamps in the frontend are shown in UTC.
+

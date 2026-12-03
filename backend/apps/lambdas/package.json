@@ -1,0 +1,21 @@
+{
+  "name": "@afterimage/lambdas",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Lambda entry points for the case API. Bundled by the CDK app in infra/ with esbuild. The three route handlers serve the browser API through the shared handler of @afterimage/api over the AWS adapters (spec 06 task 8.2); the stream replica fills the analytics table (task 6). Tested against in-process fakes only; not deployed.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@afterimage/api": "*",
+    "@afterimage/aws-adapters": "*",
+    "@afterimage/contracts": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

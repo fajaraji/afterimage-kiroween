@@ -3,25 +3,18 @@ import type { CaseFile, Command, DemoSession } from './case';
 
 const base = process.env.NEXT_PUBLIC_AFTERIMAGE_API_BASE?.replace(/\/+$/, '');
 export const demoMode = !base;
-const key = 'afterimage:case:v1:' + (base || 'demo');
 let memory: string | null = null;
 let session: DemoSession | undefined;
 
-function saved() {
-  try { return sessionStorage.getItem(key) ?? memory; } catch { return memory; }
-}
-
-function save(value: string) {
-  memory = value;
-  try { sessionStorage.setItem(key, value); } catch { /* This tab still has in-memory state. */ }
-}
-
+function saved() { return memory; }
+function save(value: string) { memory = value; }
 async function remote(path: string, method: 'GET' | 'POST', body?: unknown) {
   const response = await fetch(base + path, {
     method, credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(15000),
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
+  if (response.status === 404) throw new Error('This case has expired. Reset to open a new one.');
   if (!response.ok) throw new Error(response.status === 409 ? 'This case changed. Reload the latest evidence before retrying.' :
     'The case service returned HTTP ' + response.status + '. Reload the case to check its latest state.');
   const file: unknown = await response.json();

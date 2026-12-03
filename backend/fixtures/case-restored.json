@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "id": "case-fixture-0001",
+  "revision": 3,
+  "reference": "ER-017",
+  "subject": {
+    "name": "Evelyn Marlow",
+    "id": "CUS-0713"
+  },
+  "startedAt": "2026-10-31T00:00:00.000Z",
+  "erasureRequested": true,
+  "stores": [
+    {
+      "id": "primary",
+      "resource": "customers",
+      "finding": "returned",
+      "pendingCheck": false,
+      "checkedAt": "2026-10-31T00:00:03.000Z",
+      "sourceId": "backup"
+    },
+    {
+      "id": "analytics",
+      "resource": "customer-analytics",
+      "finding": "found",
+      "pendingCheck": false,
+      "checkedAt": "2026-10-31T00:00:02.000Z",
+      "sourceId": "primary"
+    },
+    {
+      "id": "export",
+      "resource": "exports/customers.csv",
+      "finding": "found",
+      "pendingCheck": false,
+      "checkedAt": "2026-10-31T00:00:02.000Z",
+      "sourceId": "primary"
+    },
+    {
+      "id": "backup",
+      "resource": "snapshots/SNP-0042",
+      "finding": "found",
+      "pendingCheck": false,
+      "checkedAt": "2026-10-31T00:00:02.000Z",
+      "sourceId": "primary"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-10-31T00:00:00.000Z",
+      "kind": "opened",
+      "title": "Case opened",
+      "detail": "A fictional customer record was seeded across four storage locations.",
+      "store": null
+    },
+    {
+      "seq": 2,
+      "at": "2026-10-31T00:00:01.000Z",
+      "kind": "erasure",
+      "title": "Primary erasure requested",
+      "detail": "The active record was removed. A new inspection is due.",
+      "store": "primary"
+    },
+    {
+      "seq": 3,
+      "at": "2026-10-31T00:00:02.000Z",
+      "kind": "inspection",
+      "title": "Primary database · Verified clear",
+      "detail": "The read found no matching customer record.",
+      "store": "primary"
+    },
+    {
+      "seq": 4,
+      "at": "2026-10-31T00:00:02.000Z",
+      "kind": "inspection",
+      "title": "Analytics replica · Copy found",
+      "detail": "The read returned a matching customer record.",
+      "store": "analytics"
+    },
+    {
+      "seq": 5,
+      "at": "2026-10-31T00:00:02.000Z",
+      "kind": "inspection",
+      "title": "File export · Copy found",
+      "detail": "The read returned a matching customer record.",
+      "store": "export"
+    },
+    {
+      "seq": 6,
+      "at": "2026-10-31T00:00:02.000Z",
+      "kind": "inspection",
+      "title": "Backup vault · Copy found",
+      "detail": "The read returned a matching customer record.",
+      "store": "backup"
+    },
+    {
+      "seq": 7,
+      "at": "2026-10-31T00:00:03.000Z",
+      "kind": "restore",
+      "title": "Backup restored",
+      "detail": "Snapshot SNP-0042 was imported from the backup vault into the primary database.",
+      "store": "backup"
+    },
+    {
+      "seq": 8,
+      "at": "2026-10-31T00:00:03.000Z",
+      "kind": "return",
+      "title": "Primary database · Resurrected",
+      "detail": "A read confirmed the record returned from snapshot SNP-0042 in the backup vault.",
+      "store": "primary"
+    }
+  ]
+}

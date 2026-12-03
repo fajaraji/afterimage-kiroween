@@ -1,0 +1,25 @@
+{
+  "name": "afterimage-kiroween-2026",
+  "version": "0.0.4",
+  "private": true,
+  "type": "module",
+  "description": "Afterimage backend: synthetic erasure-and-restore case API on AWS (not a compliance product)",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "infra"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "validate:starter": "node scripts/validate-workspace.mjs",
+    "audit:submission": "node scripts/audit-submission.mjs",
+    "export:evidence": "node scripts/export-evidence.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && npm run test:scripts",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "build": "npm run build --workspaces --if-present"
+  }
+}
