@@ -1,0 +1,1495 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "file": "assets/sfx/key-ticks.wav",
+      "kind": "sfx",
+      "durationSec": 2,
+      "source": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Five soft laptop key ticks, evenly spaced, quiet, dry room, no music, no voice"
+    },
+    {
+      "file": "assets/sfx/low-bell.wav",
+      "kind": "sfx",
+      "durationSec": 4,
+      "source": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "One single low church bell strike with a long soft decay, dark, no music, no voice"
+    },
+    {
+      "file": "assets/sfx/whoosh-a.wav",
+      "kind": "sfx",
+      "durationSec": 1.2,
+      "source": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Short soft airy whoosh, dry, low-mid, quick fade, no music, no voice"
+    },
+    {
+      "file": "assets/sfx/whoosh-b.wav",
+      "kind": "sfx",
+      "durationSec": 1.2,
+      "source": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Short low swish of a camera move, dry, restrained, quick fade, no music, no voice"
+    },
+    {
+      "file": "assets/voice/aws-reads.wav",
+      "kind": "narration",
+      "beat": "aws-reads",
+      "durationSec": 12.446,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "The",
+          "start": 0,
+          "end": 0.151
+        },
+        {
+          "word": "A",
+          "start": 0.244,
+          "end": 0.418
+        },
+        {
+          "word": "W",
+          "start": 0.488,
+          "end": 0.871
+        },
+        {
+          "word": "S",
+          "start": 1.022,
+          "end": 1.173
+        },
+        {
+          "word": "C",
+          "start": 1.196,
+          "end": 1.312
+        },
+        {
+          "word": "L",
+          "start": 1.486,
+          "end": 1.602
+        },
+        {
+          "word": "I",
+          "start": 1.73,
+          "end": 1.776
+        },
+        {
+          "word": "reads",
+          "start": 2.159,
+          "end": 2.403
+        },
+        {
+          "word": "the",
+          "start": 2.426,
+          "end": 2.496
+        },
+        {
+          "word": "same",
+          "start": 2.543,
+          "end": 2.728
+        },
+        {
+          "word": "items.",
+          "start": 2.775,
+          "end": 3.239
+        },
+        {
+          "word": "DYE-nuh-mo",
+          "start": 3.75,
+          "end": 4.551
+        },
+        {
+          "word": "D",
+          "start": 4.795,
+          "end": 4.923
+        },
+        {
+          "word": "B",
+          "start": 5.05,
+          "end": 5.132
+        },
+        {
+          "word": "returns",
+          "start": 5.283,
+          "end": 5.782
+        },
+        {
+          "word": "no",
+          "start": 5.991,
+          "end": 6.165
+        },
+        {
+          "word": "item.",
+          "start": 6.258,
+          "end": 6.653
+        },
+        {
+          "word": "One",
+          "start": 7.349,
+          "end": 7.651
+        },
+        {
+          "word": "retained",
+          "start": 7.709,
+          "end": 8.127
+        },
+        {
+          "word": "snapshot",
+          "start": 8.162,
+          "end": 8.777
+        },
+        {
+          "word": "version",
+          "start": 8.847,
+          "end": 9.218
+        },
+        {
+          "word": "in",
+          "start": 9.3,
+          "end": 9.439
+        },
+        {
+          "word": "S",
+          "start": 9.532,
+          "end": 9.683
+        },
+        {
+          "word": "three",
+          "start": 9.752,
+          "end": 10.101
+        },
+        {
+          "word": "still",
+          "start": 10.17,
+          "end": 10.426
+        },
+        {
+          "word": "carries",
+          "start": 10.484,
+          "end": 10.774
+        },
+        {
+          "word": "her",
+          "start": 10.82,
+          "end": 10.902
+        },
+        {
+          "word": "customer",
+          "start": 10.96,
+          "end": 11.331
+        },
+        {
+          "word": "ID.",
+          "start": 11.389,
+          "end": 12.446
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/certificate.wav",
+      "kind": "narration",
+      "beat": "certificate",
+      "durationSec": 11.471,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "The",
+          "start": 0,
+          "end": 0.174
+        },
+        {
+          "word": "certificate",
+          "start": 0.244,
+          "end": 0.987
+        },
+        {
+          "word": "keeps",
+          "start": 1.022,
+          "end": 1.254
+        },
+        {
+          "word": "both",
+          "start": 1.3,
+          "end": 1.486
+        },
+        {
+          "word": "primary",
+          "start": 1.533,
+          "end": 1.939
+        },
+        {
+          "word": "reads:",
+          "start": 2.02,
+          "end": 2.531
+        },
+        {
+          "word": "empty",
+          "start": 2.914,
+          "end": 3.239
+        },
+        {
+          "word": "before",
+          "start": 3.286,
+          "end": 3.529
+        },
+        {
+          "word": "the",
+          "start": 3.564,
+          "end": 3.634
+        },
+        {
+          "word": "import,",
+          "start": 3.692,
+          "end": 4.238
+        },
+        {
+          "word": "Evelyn",
+          "start": 4.412,
+          "end": 4.818
+        },
+        {
+          "word": "after",
+          "start": 4.876,
+          "end": 5.143
+        },
+        {
+          "word": "it.",
+          "start": 5.19,
+          "end": 5.422
+        },
+        {
+          "word": "The",
+          "start": 5.805,
+          "end": 5.921
+        },
+        {
+          "word": "restored",
+          "start": 5.991,
+          "end": 6.397
+        },
+        {
+          "word": "item",
+          "start": 6.444,
+          "end": 6.664
+        },
+        {
+          "word": "carries",
+          "start": 6.734,
+          "end": 7.012
+        },
+        {
+          "word": "the",
+          "start": 7.047,
+          "end": 7.117
+        },
+        {
+          "word": "snapshot's",
+          "start": 7.152,
+          "end": 7.697
+        },
+        {
+          "word": "record",
+          "start": 7.755,
+          "end": 8.011
+        },
+        {
+          "word": "tag.",
+          "start": 8.034,
+          "end": 8.417
+        },
+        {
+          "word": "And",
+          "start": 8.742,
+          "end": 8.893
+        },
+        {
+          "word": "the",
+          "start": 8.94,
+          "end": 9.009
+        },
+        {
+          "word": "replica",
+          "start": 9.091,
+          "end": 9.601
+        },
+        {
+          "word": "has",
+          "start": 9.659,
+          "end": 9.799
+        },
+        {
+          "word": "copied",
+          "start": 9.868,
+          "end": 10.205
+        },
+        {
+          "word": "her",
+          "start": 10.24,
+          "end": 10.321
+        },
+        {
+          "word": "again.",
+          "start": 10.379,
+          "end": 11.471
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/control.wav",
+      "kind": "narration",
+      "beat": "control",
+      "durationSec": 14.536,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "A",
+          "start": 0,
+          "end": 0.128
+        },
+        {
+          "word": "control",
+          "start": 0.209,
+          "end": 0.65
+        },
+        {
+          "word": "run,",
+          "start": 0.731,
+          "end": 1.033
+        },
+        {
+          "word": "in",
+          "start": 1.068,
+          "end": 1.184
+        },
+        {
+          "word": "a",
+          "start": 1.231,
+          "end": 1.254
+        },
+        {
+          "word": "second",
+          "start": 1.335,
+          "end": 1.637
+        },
+        {
+          "word": "case.",
+          "start": 1.695,
+          "end": 2.101
+        },
+        {
+          "word": "We",
+          "start": 2.543,
+          "end": 2.682
+        },
+        {
+          "word": "block",
+          "start": 2.728,
+          "end": 2.949
+        },
+        {
+          "word": "the",
+          "start": 3.007,
+          "end": 3.077
+        },
+        {
+          "word": "verifier's",
+          "start": 3.111,
+          "end": 3.634
+        },
+        {
+          "word": "read",
+          "start": 3.692,
+          "end": 3.831
+        },
+        {
+          "word": "on",
+          "start": 3.878,
+          "end": 3.947
+        },
+        {
+          "word": "purpose.",
+          "start": 4.005,
+          "end": 4.516
+        },
+        {
+          "word": "The",
+          "start": 4.899,
+          "end": 5.027
+        },
+        {
+          "word": "import",
+          "start": 5.097,
+          "end": 5.445
+        },
+        {
+          "word": "succeeds,",
+          "start": 5.503,
+          "end": 6.293
+        },
+        {
+          "word": "and",
+          "start": 6.467,
+          "end": 6.618
+        },
+        {
+          "word": "the",
+          "start": 6.653,
+          "end": 6.722
+        },
+        {
+          "word": "record",
+          "start": 6.803,
+          "end": 7.094
+        },
+        {
+          "word": "is",
+          "start": 7.129,
+          "end": 7.21
+        },
+        {
+          "word": "back",
+          "start": 7.279,
+          "end": 7.523
+        },
+        {
+          "word": "in",
+          "start": 7.605,
+          "end": 7.721
+        },
+        {
+          "word": "DYE-nuh-mo",
+          "start": 7.837,
+          "end": 8.812
+        },
+        {
+          "word": "D",
+          "start": 8.928,
+          "end": 9.044
+        },
+        {
+          "word": "B.",
+          "start": 9.16,
+          "end": 9.636
+        },
+        {
+          "word": "Afterimage",
+          "start": 10.147,
+          "end": 10.762
+        },
+        {
+          "word": "still",
+          "start": 10.786,
+          "end": 11.006
+        },
+        {
+          "word": "won't",
+          "start": 11.041,
+          "end": 11.227
+        },
+        {
+          "word": "call",
+          "start": 11.262,
+          "end": 11.424
+        },
+        {
+          "word": "it",
+          "start": 11.482,
+          "end": 11.54
+        },
+        {
+          "word": "a",
+          "start": 11.564,
+          "end": 11.598
+        },
+        {
+          "word": "return,",
+          "start": 11.656,
+          "end": 12.283
+        },
+        {
+          "word": "because",
+          "start": 12.457,
+          "end": 12.759
+        },
+        {
+          "word": "its",
+          "start": 12.794,
+          "end": 12.91
+        },
+        {
+          "word": "own",
+          "start": 12.957,
+          "end": 13.108
+        },
+        {
+          "word": "read",
+          "start": 13.177,
+          "end": 13.375
+        },
+        {
+          "word": "failed.",
+          "start": 13.444,
+          "end": 14.536
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/end.wav",
+      "kind": "narration",
+      "beat": "end",
+      "durationSec": 6.455,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "Afterimage",
+          "start": 0,
+          "end": 0.766
+        },
+        {
+          "word": "uses",
+          "start": 0.836,
+          "end": 1.126
+        },
+        {
+          "word": "fictional",
+          "start": 1.196,
+          "end": 1.591
+        },
+        {
+          "word": "data.",
+          "start": 1.649,
+          "end": 2.09
+        },
+        {
+          "word": "The",
+          "start": 2.473,
+          "end": 2.601
+        },
+        {
+          "word": "lesson",
+          "start": 2.67,
+          "end": 2.949
+        },
+        {
+          "word": "is",
+          "start": 2.995,
+          "end": 3.065
+        },
+        {
+          "word": "real:",
+          "start": 3.158,
+          "end": 3.599
+        },
+        {
+          "word": "after",
+          "start": 3.808,
+          "end": 4.11
+        },
+        {
+          "word": "every",
+          "start": 4.226,
+          "end": 4.528
+        },
+        {
+          "word": "restore,",
+          "start": 4.609,
+          "end": 5.271
+        },
+        {
+          "word": "read",
+          "start": 5.515,
+          "end": 5.712
+        },
+        {
+          "word": "again.",
+          "start": 5.759,
+          "end": 6.455
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/erase.wav",
+      "kind": "narration",
+      "beat": "erase",
+      "durationSec": 12.446,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "speed": 1.05,
+      "words": [
+        {
+          "word": "This",
+          "start": 0,
+          "end": 0.244
+        },
+        {
+          "word": "is",
+          "start": 0.302,
+          "end": 0.406
+        },
+        {
+          "word": "Afterimage,",
+          "start": 0.522,
+          "end": 1.37
+        },
+        {
+          "word": "live",
+          "start": 1.567,
+          "end": 1.788
+        },
+        {
+          "word": "on",
+          "start": 1.834,
+          "end": 1.985
+        },
+        {
+          "word": "A",
+          "start": 2.101,
+          "end": 2.264
+        },
+        {
+          "word": "W",
+          "start": 2.334,
+          "end": 2.694
+        },
+        {
+          "word": "S,",
+          "start": 2.763,
+          "end": 3.344
+        },
+        {
+          "word": "with",
+          "start": 3.657,
+          "end": 3.843
+        },
+        {
+          "word": "one",
+          "start": 3.913,
+          "end": 4.156
+        },
+        {
+          "word": "fictional",
+          "start": 4.214,
+          "end": 4.609
+        },
+        {
+          "word": "customer,",
+          "start": 4.656,
+          "end": 5.283
+        },
+        {
+          "word": "EV-uh-lin",
+          "start": 5.55,
+          "end": 6.734
+        },
+        {
+          "word": "MAR-loh.",
+          "start": 6.896,
+          "end": 7.616
+        },
+        {
+          "word": "A",
+          "start": 8.197,
+          "end": 8.278
+        },
+        {
+          "word": "delete",
+          "start": 8.371,
+          "end": 8.719
+        },
+        {
+          "word": "proves",
+          "start": 8.754,
+          "end": 9.009
+        },
+        {
+          "word": "nothing",
+          "start": 9.067,
+          "end": 9.358
+        },
+        {
+          "word": "yet,",
+          "start": 9.404,
+          "end": 9.822
+        },
+        {
+          "word": "so",
+          "start": 9.985,
+          "end": 10.124
+        },
+        {
+          "word": "the",
+          "start": 10.182,
+          "end": 10.252
+        },
+        {
+          "word": "primary",
+          "start": 10.298,
+          "end": 10.739
+        },
+        {
+          "word": "waits",
+          "start": 10.809,
+          "end": 11.029
+        },
+        {
+          "word": "for",
+          "start": 11.064,
+          "end": 11.18
+        },
+        {
+          "word": "a",
+          "start": 11.227,
+          "end": 11.25
+        },
+        {
+          "word": "fresh",
+          "start": 11.308,
+          "end": 11.564
+        },
+        {
+          "word": "read.",
+          "start": 11.656,
+          "end": 12.446
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/hook.wav",
+      "kind": "narration",
+      "beat": "hook",
+      "durationSec": 7.57,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "A",
+          "start": 0,
+          "end": 0.093
+        },
+        {
+          "word": "privacy",
+          "start": 0.174,
+          "end": 0.662
+        },
+        {
+          "word": "officer",
+          "start": 0.731,
+          "end": 1.126
+        },
+        {
+          "word": "erases",
+          "start": 1.196,
+          "end": 1.579
+        },
+        {
+          "word": "a",
+          "start": 1.625,
+          "end": 1.66
+        },
+        {
+          "word": "customer",
+          "start": 1.718,
+          "end": 2.206
+        },
+        {
+          "word": "and",
+          "start": 2.322,
+          "end": 2.473
+        },
+        {
+          "word": "closes",
+          "start": 2.531,
+          "end": 2.879
+        },
+        {
+          "word": "the",
+          "start": 2.914,
+          "end": 2.984
+        },
+        {
+          "word": "ticket.",
+          "start": 3.019,
+          "end": 3.413
+        },
+        {
+          "word": "But",
+          "start": 3.796,
+          "end": 3.959
+        },
+        {
+          "word": "backups",
+          "start": 4.005,
+          "end": 4.412
+        },
+        {
+          "word": "keep",
+          "start": 4.458,
+          "end": 4.644
+        },
+        {
+          "word": "copies,",
+          "start": 4.714,
+          "end": 5.213
+        },
+        {
+          "word": "and",
+          "start": 5.236,
+          "end": 5.341
+        },
+        {
+          "word": "one",
+          "start": 5.422,
+          "end": 5.596
+        },
+        {
+          "word": "restore",
+          "start": 5.654,
+          "end": 6.06
+        },
+        {
+          "word": "can",
+          "start": 6.118,
+          "end": 6.223
+        },
+        {
+          "word": "bring",
+          "start": 6.269,
+          "end": 6.42
+        },
+        {
+          "word": "her",
+          "start": 6.467,
+          "end": 6.536
+        },
+        {
+          "word": "back.",
+          "start": 6.583,
+          "end": 7.57
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/kiro.wav",
+      "kind": "narration",
+      "beat": "kiro",
+      "durationSec": 20.48,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "We",
+          "start": 0,
+          "end": 0.174
+        },
+        {
+          "word": "built",
+          "start": 0.221,
+          "end": 0.383
+        },
+        {
+          "word": "the",
+          "start": 0.418,
+          "end": 0.488
+        },
+        {
+          "word": "backend",
+          "start": 0.534,
+          "end": 0.871
+        },
+        {
+          "word": "with",
+          "start": 0.906,
+          "end": 1.033
+        },
+        {
+          "word": "KEE-roh.",
+          "start": 1.091,
+          "end": 1.916
+        },
+        {
+          "word": "Steering",
+          "start": 2.426,
+          "end": 2.856
+        },
+        {
+          "word": "files",
+          "start": 2.926,
+          "end": 3.286
+        },
+        {
+          "word": "hold",
+          "start": 3.355,
+          "end": 3.587
+        },
+        {
+          "word": "the",
+          "start": 3.622,
+          "end": 3.692
+        },
+        {
+          "word": "rules",
+          "start": 3.738,
+          "end": 3.994
+        },
+        {
+          "word": "it",
+          "start": 4.04,
+          "end": 4.11
+        },
+        {
+          "word": "could",
+          "start": 4.168,
+          "end": 4.354
+        },
+        {
+          "word": "not",
+          "start": 4.4,
+          "end": 4.551
+        },
+        {
+          "word": "break:",
+          "start": 4.609,
+          "end": 5.097
+        },
+        {
+          "word": "never",
+          "start": 5.422,
+          "end": 5.666
+        },
+        {
+          "word": "infer",
+          "start": 5.735,
+          "end": 6.026
+        },
+        {
+          "word": "deletion",
+          "start": 6.118,
+          "end": 6.606
+        },
+        {
+          "word": "from",
+          "start": 6.664,
+          "end": 6.803
+        },
+        {
+          "word": "an",
+          "start": 6.85,
+          "end": 6.908
+        },
+        {
+          "word": "animation",
+          "start": 6.954,
+          "end": 7.5
+        },
+        {
+          "word": "or",
+          "start": 7.593,
+          "end": 7.721
+        },
+        {
+          "word": "an",
+          "start": 7.767,
+          "end": 7.825
+        },
+        {
+          "word": "H",
+          "start": 7.895,
+          "end": 8.046
+        },
+        {
+          "word": "T",
+          "start": 8.115,
+          "end": 8.185
+        },
+        {
+          "word": "T",
+          "start": 8.301,
+          "end": 8.371
+        },
+        {
+          "word": "P",
+          "start": 8.499,
+          "end": 8.591
+        },
+        {
+          "word": "success.",
+          "start": 8.742,
+          "end": 9.369
+        },
+        {
+          "word": "Specs",
+          "start": 9.81,
+          "end": 10.205
+        },
+        {
+          "word": "turned",
+          "start": 10.252,
+          "end": 10.484
+        },
+        {
+          "word": "those",
+          "start": 10.507,
+          "end": 10.681
+        },
+        {
+          "word": "rules",
+          "start": 10.728,
+          "end": 10.995
+        },
+        {
+          "word": "into",
+          "start": 11.029,
+          "end": 11.157
+        },
+        {
+          "word": "requirements,",
+          "start": 11.238,
+          "end": 11.935
+        },
+        {
+          "word": "with",
+          "start": 12.214,
+          "end": 12.388
+        },
+        {
+          "word": "tests",
+          "start": 12.423,
+          "end": 12.69
+        },
+        {
+          "word": "listed",
+          "start": 12.748,
+          "end": 13.05
+        },
+        {
+          "word": "first.",
+          "start": 13.108,
+          "end": 13.584
+        },
+        {
+          "word": "A",
+          "start": 13.967,
+          "end": 14.048
+        },
+        {
+          "word": "hook",
+          "start": 14.118,
+          "end": 14.304
+        },
+        {
+          "word": "is",
+          "start": 14.35,
+          "end": 14.42
+        },
+        {
+          "word": "set",
+          "start": 14.454,
+          "end": 14.605
+        },
+        {
+          "word": "up",
+          "start": 14.652,
+          "end": 14.721
+        },
+        {
+          "word": "to",
+          "start": 14.768,
+          "end": 14.814
+        },
+        {
+          "word": "check",
+          "start": 14.872,
+          "end": 15.058
+        },
+        {
+          "word": "the",
+          "start": 15.105,
+          "end": 15.174
+        },
+        {
+          "word": "workspace",
+          "start": 15.209,
+          "end": 15.79
+        },
+        {
+          "word": "whenever",
+          "start": 15.859,
+          "end": 16.231
+        },
+        {
+          "word": "backend",
+          "start": 16.289,
+          "end": 16.614
+        },
+        {
+          "word": "code",
+          "start": 16.66,
+          "end": 16.846
+        },
+        {
+          "word": "is",
+          "start": 16.881,
+          "end": 16.939
+        },
+        {
+          "word": "saved,",
+          "start": 16.985,
+          "end": 17.485
+        },
+        {
+          "word": "and",
+          "start": 17.868,
+          "end": 18.03
+        },
+        {
+          "word": "AWS",
+          "start": 18.1,
+          "end": 18.622
+        },
+        {
+          "word": "steps",
+          "start": 18.669,
+          "end": 18.959
+        },
+        {
+          "word": "waited",
+          "start": 19.006,
+          "end": 19.226
+        },
+        {
+          "word": "for",
+          "start": 19.261,
+          "end": 19.365
+        },
+        {
+          "word": "our",
+          "start": 19.424,
+          "end": 19.54
+        },
+        {
+          "word": "approval.",
+          "start": 19.574,
+          "end": 20.48
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/restore.wav",
+      "kind": "narration",
+      "beat": "restore",
+      "durationSec": 7.198,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "So",
+          "start": 0,
+          "end": 0.186
+        },
+        {
+          "word": "restore",
+          "start": 0.267,
+          "end": 0.604
+        },
+        {
+          "word": "that",
+          "start": 0.639,
+          "end": 0.755
+        },
+        {
+          "word": "snapshot,",
+          "start": 0.813,
+          "end": 1.521
+        },
+        {
+          "word": "the",
+          "start": 1.591,
+          "end": 1.695
+        },
+        {
+          "word": "way",
+          "start": 1.741,
+          "end": 1.869
+        },
+        {
+          "word": "a",
+          "start": 1.916,
+          "end": 1.939
+        },
+        {
+          "word": "team",
+          "start": 1.997,
+          "end": 2.218
+        },
+        {
+          "word": "would",
+          "start": 2.287,
+          "end": 2.496
+        },
+        {
+          "word": "after",
+          "start": 2.531,
+          "end": 2.763
+        },
+        {
+          "word": "an",
+          "start": 2.81,
+          "end": 2.879
+        },
+        {
+          "word": "outage.",
+          "start": 2.926,
+          "end": 3.39
+        },
+        {
+          "word": "The",
+          "start": 3.773,
+          "end": 3.901
+        },
+        {
+          "word": "import",
+          "start": 3.959,
+          "end": 4.272
+        },
+        {
+          "word": "alone",
+          "start": 4.307,
+          "end": 4.563
+        },
+        {
+          "word": "proves",
+          "start": 4.598,
+          "end": 4.83
+        },
+        {
+          "word": "nothing.",
+          "start": 4.888,
+          "end": 5.294
+        },
+        {
+          "word": "The",
+          "start": 5.677,
+          "end": 5.793
+        },
+        {
+          "word": "new",
+          "start": 5.863,
+          "end": 5.991
+        },
+        {
+          "word": "read",
+          "start": 6.072,
+          "end": 6.246
+        },
+        {
+          "word": "does.",
+          "start": 6.304,
+          "end": 7.198
+        }
+      ]
+    },
+    {
+      "file": "assets/voice/scan.wav",
+      "kind": "narration",
+      "beat": "scan",
+      "durationSec": 11.146,
+      "source": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "voice": "Brian - Deep, Resonant and Comforting",
+      "seed": 7013,
+      "respelled": [],
+      "words": [
+        {
+          "word": "Then",
+          "start": 0,
+          "end": 0.174
+        },
+        {
+          "word": "it",
+          "start": 0.221,
+          "end": 0.29
+        },
+        {
+          "word": "reads",
+          "start": 0.348,
+          "end": 0.58
+        },
+        {
+          "word": "all",
+          "start": 0.65,
+          "end": 0.871
+        },
+        {
+          "word": "four",
+          "start": 0.952,
+          "end": 1.161
+        },
+        {
+          "word": "stores.",
+          "start": 1.219,
+          "end": 1.858
+        },
+        {
+          "word": "A",
+          "start": 2.101,
+          "end": 2.183
+        },
+        {
+          "word": "headstone",
+          "start": 2.299,
+          "end": 2.763
+        },
+        {
+          "word": "means",
+          "start": 2.81,
+          "end": 3.007
+        },
+        {
+          "word": "the",
+          "start": 3.053,
+          "end": 3.123
+        },
+        {
+          "word": "read",
+          "start": 3.181,
+          "end": 3.332
+        },
+        {
+          "word": "came",
+          "start": 3.39,
+          "end": 3.576
+        },
+        {
+          "word": "back",
+          "start": 3.611,
+          "end": 3.785
+        },
+        {
+          "word": "empty.",
+          "start": 3.843,
+          "end": 4.331
+        },
+        {
+          "word": "A",
+          "start": 4.656,
+          "end": 4.748
+        },
+        {
+          "word": "ghost",
+          "start": 4.865,
+          "end": 5.155
+        },
+        {
+          "word": "means",
+          "start": 5.236,
+          "end": 5.573
+        },
+        {
+          "word": "it",
+          "start": 5.689,
+          "end": 5.817
+        },
+        {
+          "word": "found",
+          "start": 5.875,
+          "end": 6.118
+        },
+        {
+          "word": "her.",
+          "start": 6.188,
+          "end": 6.583
+        },
+        {
+          "word": "The",
+          "start": 6.908,
+          "end": 7.036
+        },
+        {
+          "word": "replica",
+          "start": 7.129,
+          "end": 7.57
+        },
+        {
+          "word": "followed",
+          "start": 7.628,
+          "end": 7.93
+        },
+        {
+          "word": "the",
+          "start": 7.953,
+          "end": 8.022
+        },
+        {
+          "word": "delete.",
+          "start": 8.069,
+          "end": 8.58
+        },
+        {
+          "word": "The",
+          "start": 8.905,
+          "end": 9.033
+        },
+        {
+          "word": "export",
+          "start": 9.114,
+          "end": 9.532
+        },
+        {
+          "word": "and",
+          "start": 9.555,
+          "end": 9.625
+        },
+        {
+          "word": "the",
+          "start": 9.659,
+          "end": 9.729
+        },
+        {
+          "word": "backup",
+          "start": 9.776,
+          "end": 10.124
+        },
+        {
+          "word": "did",
+          "start": 10.17,
+          "end": 10.298
+        },
+        {
+          "word": "not.",
+          "start": 10.356,
+          "end": 11.146
+        }
+      ]
+    }
+  ]
+}

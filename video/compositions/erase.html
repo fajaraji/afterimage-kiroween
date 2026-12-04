@@ -1,0 +1,54 @@
+<template>
+  <style>
+    @font-face { font-family: "Germania One"; src: url("assets/fonts/germania-one-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+    #root { position: absolute; inset: 0; background: #120e15; overflow: hidden; font-family: "DM Sans", sans-serif; }
+    .foot { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    .slot { position: absolute; left: 860px; top: 112px; width: 640px; color: #f5e9df; font-weight: 600; font-size: 36px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .slot .ln { opacity: 0; }
+    .slot .acc { color: #f7a466; }
+    #cur { position: absolute; left: 0; top: 0; width: 65px; height: 65px; opacity: 0; }
+    #rip { position: absolute; left: 0; top: 0; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 4px solid #f5e9df; opacity: 0; }
+    #cam { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="erase" data-width="1920" data-height="1080">
+    <div id="cam"><video id="foot" class="clip foot" data-start="0" data-duration="13" data-media-start="3.766" data-track-index="0"  src="assets/footage/caseA-30fps-intra.mp4" muted playsinline></video></div>
+    <div id="rip" class="clip" data-start="0" data-duration="13" data-track-index="3"></div>
+    <svg id="cur" class="clip" data-start="0" data-duration="13" data-track-index="4" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 2 L3 19 L7.6 14.8 L10.6 21.6 L13.2 20.4 L10.2 13.7 L16.4 13.7 Z" fill="#f5e9df" stroke="#120e15" stroke-width="1.4" stroke-linejoin="round"/>
+    </svg>
+    <div id="s3" class="clip slot" data-start="10.277" data-duration="2.723" data-track-index="8">
+      <div class="ln" id="s3-0">Erased. Not yet proven.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#cam', { transformOrigin: '1500px 0px' }, 0);
+    tl.to('#cam', { scale: 1.6, duration: 0.5, ease: 'power2.inOut' }, 0.3);
+    tl.to('#cam', { scale: 1, duration: 0.5, ease: 'power2.inOut' }, 4.6);
+    
+    const tip = { x: 3 / 24 * 65, y: 2 / 24 * 65 };
+    let from = { x: 1990, y: 780 };
+    const list = [{"at":8.4,"x":1145,"y":971}];
+    list.forEach((c, i) => {
+      const prev = i ? list[i - 1].at + 0.15 : 0;
+      const start = Math.max(prev, c.at - 1.0);
+      const travel = c.at - start;
+      if (travel < 0.25) {
+        tl.set('#cur', { x: c.x - tip.x, y: c.y - tip.y, opacity: 1 }, start);
+      } else {
+        tl.set('#cur', { x: from.x - tip.x, y: from.y - tip.y, opacity: 1 }, start);
+        tl.to('#cur', { x: c.x - tip.x, y: c.y - tip.y, duration: travel, ease: 'power2.inOut' }, start);
+      }
+      tl.set('#rip', { x: c.x, y: c.y, scale: 0.4, opacity: 0.9 }, c.at);
+      tl.to('#rip', { scale: 1.3, opacity: 0, duration: 0.45, ease: 'power2.out' }, c.at);
+      tl.to('#cur', { scale: 0.88, duration: 0.06, transformOrigin: '12.5% 8%' }, c.at);
+      tl.to('#cur', { scale: 1, duration: 0.12 }, c.at + 0.06);
+      if (!list[i + 1] || list[i + 1].at - c.at > 1.8) tl.to('#cur', { opacity: 0, duration: 0.3 }, c.at + 1.2);
+      from = { x: c.x, y: c.y };
+    });
+    tl.to('#s3-0', { opacity: 1, duration: 0.25, ease: 'power2.out' }, 10.277);
+    window.__timelines['erase'] = tl;
+  </script>
+</template>

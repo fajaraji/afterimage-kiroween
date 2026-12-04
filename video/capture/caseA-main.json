@@ -1,0 +1,132 @@
+{
+  "schema": "afterimage.click-log/1",
+  "take": "caseA-main",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "timeOriginEpochMs": 1796318931659,
+  "videoStartEpochMs": 1796318957446,
+  "videoStartUncertaintyMs": 530,
+  "note": "Times are milliseconds from the start of the recording.",
+  "clicks": [
+    {
+      "t": 12166.5,
+      "x": 1145,
+      "y": 971,
+      "box": {
+        "x": 1052,
+        "y": 948.1,
+        "width": 186,
+        "height": 46
+      },
+      "label": "Erase primary record"
+    },
+    {
+      "t": 24691.3,
+      "x": 1157,
+      "y": 940,
+      "box": {
+        "x": 1075.2,
+        "y": 917,
+        "width": 162.9,
+        "height": 46
+      },
+      "label": "Scan all locations"
+    },
+    {
+      "t": 94494.1,
+      "x": 1146,
+      "y": 940,
+      "box": {
+        "x": 1053.2,
+        "y": 917,
+        "width": 184.9,
+        "height": 46
+      },
+      "label": "Restore from backup"
+    },
+    {
+      "t": 124902.8,
+      "x": 1162,
+      "y": 971,
+      "box": {
+        "x": 1085.2,
+        "y": 948.1,
+        "width": 152.9,
+        "height": 46
+      },
+      "label": "View certificate"
+    },
+    {
+      "t": 140297,
+      "x": 602,
+      "y": 33,
+      "box": {
+        "x": 549.5,
+        "y": 0,
+        "width": 105.3,
+        "height": 65
+      },
+      "label": "Investigation"
+    },
+    {
+      "t": 153080.4,
+      "x": 1024,
+      "y": 678,
+      "box": {
+        "x": 944.6,
+        "y": 655.4,
+        "width": 159.1,
+        "height": 45.3
+      },
+      "label": "Analytics replica, Recheck needed. View evidence"
+    },
+    {
+      "t": 163803.9,
+      "x": 1374,
+      "y": 684,
+      "box": {
+        "x": 1312.1,
+        "y": 661.8,
+        "width": 124.1,
+        "height": 44
+      },
+      "label": "Recheck this location"
+    },
+    {
+      "t": 225307.8,
+      "x": 848,
+      "y": 33,
+      "box": {
+        "x": 801.7,
+        "y": 0,
+        "width": 92.2,
+        "height": 65
+      },
+      "label": "Certificate"
+    }
+  ],
+  "commands": [
+    {
+      "t": 12174.6,
+      "responseEnd": 13843,
+      "status": 200
+    },
+    {
+      "t": 24692.6,
+      "responseEnd": 25453.7,
+      "status": 200
+    },
+    {
+      "t": 94496.6,
+      "responseEnd": 95333.7,
+      "status": 200
+    },
+    {
+      "t": 163805.9,
+      "responseEnd": 164313.1,
+      "status": 200
+    }
+  ]
+}

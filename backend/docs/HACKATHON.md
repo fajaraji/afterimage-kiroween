@@ -1,4 +1,4 @@
-# Kiroween 2026 submission and compliance checklist
+﻿# Kiroween 2026 submission and compliance checklist
 Authoritative source: https://kiroween.devpost.com/rules (re-check before submission). This file is a checklist, not legal advice.
 
 - **Eligible period:** new project work created from Oct 30, 2026. Standard starter templates and libraries are allowed under the rules. Disclose other pre-existing code.
@@ -11,7 +11,7 @@ Authoritative source: https://kiroween.devpost.com/rules (re-check before submis
 - [ ] Root `.kiro/` committed and not excluded by any `.gitignore`.
 - [ ] All source, assets, fixtures and run instructions committed.
 - [ ] English description: problem, solution, features, audience, differentiation.
-- [ ] Public YouTube demo **under 3 minutes** (target 2:45) showing the running app. Storyboard: `../../docs/backend-handoff.md` and `DEMO.md`.
+- [ ] Public YouTube demo **under 3 minutes** showing the running app. The 168 s cut is approved and rendered by the owner's upload step. **YouTube link:** https://youtu.be/nv6ybJa3pjE (supplied by the owner; public visibility and playback not yet checked by an agent). Shot list: `DEMO.md`; upload text: `../../video/YOUTUBE.md`.
 - [ ] Truthful Kiro write-up: which specs, steering files, hooks and agents were actually used (only features really used).
 - [ ] Disclose pre-existing work, external libraries and assets accurately.
 - [ ] App usable without payment or private setup until the end of judging (Jan 29, 2027).
@@ -19,9 +19,9 @@ Authoritative source: https://kiroween.devpost.com/rules (re-check before submis
 - [ ] If bonus entries are chosen, satisfy their separate criteria.
 
 ## Costume Contest readiness
-- [ ] The video shows, in one run, primary read empty, a backup version still holding the record, and a new primary read finding the restored record, each with a UTC read time.
-- [ ] The app label says Connected (real AWS) or simulated, so viewers know which they see.
-- [ ] Muted playback is understandable (English on-screen text).
+- [x] (cut approved, uploaded; not yet re-watched from the YouTube page) The video shows, in one run, primary read empty, a backup version still holding the record, and a new primary read finding the restored record, each with a UTC read time.
+- [x] (cut approved, uploaded; not yet re-watched from the YouTube page) The app label says Connected (real AWS) or simulated, so viewers know which they see.
+- [ ] Muted playback is understandable (English on-screen text). Checked from the compositions only; no one has watched it muted.
 - [ ] Accessibility basics hold: keyboard use, text status next to color, reduced motion.
 - [ ] No claim of legal compliance, GDPR certification or universal erasure.
 

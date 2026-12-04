@@ -3,7 +3,7 @@
 These are repository-scoped Kiro artifacts, intentionally committed to satisfy Kiroween rules. Paths and configuration align with Kiro public docs as of Nov 7, 2026.
 
 - `steering/`: always, fileMatch, and manual context. No silent broad auto-inclusion.
-- `specs/`: five specs (01, 02, 03, 05, 06; number 04 is unused), each with `requirements.md`, `design.md`, `tasks.md`; unchecked tasks mean **not implemented**.
+- `specs/`: six specs (01, 02, 03, 05, 06, 10; numbers 04 and 07 to 09 are unused), each with `requirements.md`, `design.md`, `tasks.md`; unchecked tasks mean **not implemented**.
 - `agents/`: optional agents (no trust bypass/auto-approved tools).
 - `skills/`: focused on-demand workflows.
 - `hooks/`: quick local validation on save, **IDE and CLI**, not Kiro Web.

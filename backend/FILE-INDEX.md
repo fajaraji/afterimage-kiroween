@@ -1,6 +1,6 @@
 # File index
 
-Generated after the cleanup that removed the earlier Frankenstein plan. Backend paths are relative to `backend/`; Kiro files live in the repository root `.kiro/`.
+Backend paths are relative to `backend/`; Kiro files live in the repository root `.kiro/`. Entries for files that no longer exist were removed on 2026-12-03.
 
 ## Backend (`backend/`)
 - `.editorconfig`
@@ -31,17 +31,13 @@ Generated after the cleanup that removed the earlier Frankenstein plan. Backend 
 - `docs/DECISIONS/0002-deterministic-engine.md`
 - `docs/DECISIONS/0003-stack.md`
 - `docs/DECISIONS/0004-aws-first-strands.md`
-- `docs/DECISIONS/0005-frankenstein-category.md`
 - `docs/DECISIONS/0006-consequential-agent-actions.md`
 - `docs/DECISIONS/0007-costume-contest-category.md`
 - `docs/DECISIONS/0008-no-cookies-reset-on-reload.md`
 - `docs/DEMO.md`
 - `docs/DEPLOYMENT.md`
-- `docs/DEVPOST-FRANKENSTEIN.md`
 - `docs/DOMAIN-MODEL.md`
 - `docs/ENVIRONMENT.md`
-- `docs/FRANKENSTEIN-EVIDENCE-MATRIX.md`
-- `docs/FRANKENSTEIN-STRATEGY.md`
 - `docs/FRONTEND-REQUESTS.md`
 - `docs/HACKATHON.md`
 - `docs/KIRO-AWS-WORKFLOW.md`
@@ -106,7 +102,6 @@ Generated after the cleanup that removed the earlier Frankenstein plan. Backend 
 - `.kiro/settings/mcp.json`
 - `.kiro/skills/agent-action-threat-review/SKILL.md`
 - `.kiro/skills/aws-architecture-review/SKILL.md`
-- `.kiro/skills/frankenstein-demo-audit/SKILL.md`
 - `.kiro/skills/privacy-review/SKILL.md`
 - `.kiro/skills/scenario-authoring/SKILL.md`
 - `.kiro/skills/submission-audit/SKILL.md`
@@ -132,9 +127,6 @@ Generated after the cleanup that removed the earlier Frankenstein plan. Backend 
 - `.kiro/specs/07-strands-investigator/design.md`
 - `.kiro/specs/07-strands-investigator/requirements.md`
 - `.kiro/specs/07-strands-investigator/tasks.md`
-- `.kiro/specs/08-frankenstein-integration/design.md`
-- `.kiro/specs/08-frankenstein-integration/requirements.md`
-- `.kiro/specs/08-frankenstein-integration/tasks.md`
 - `.kiro/specs/09-consequential-action-safety/design.md`
 - `.kiro/specs/09-consequential-action-safety/requirements.md`
 - `.kiro/specs/09-consequential-action-safety/tasks.md`
@@ -146,6 +138,5 @@ Generated after the cleanup that removed the earlier Frankenstein plan. Backend 
 - `.kiro/steering/11-frontend.md`
 - `.kiro/steering/20-aws-first.md`
 - `.kiro/steering/21-strands-safety.md`
-- `.kiro/steering/22-frankenstein.md`
 - `.kiro/steering/23-agent-action-safety.md`
 - `.kiro/steering/submission-evidence.md`

@@ -1,0 +1,103 @@
+{
+  "schema": "afterimage.click-log/1",
+  "take": "caseB-control",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "timeOriginEpochMs": 1796319860533,
+  "videoStartEpochMs": 1796319875891,
+  "videoStartUncertaintyMs": 156,
+  "note": "Times are milliseconds from the start of the recording.",
+  "clicks": [
+    {
+      "t": 2232,
+      "x": 1583,
+      "y": 154,
+      "box": {
+        "x": 1527.6,
+        "y": 135.9,
+        "width": 110.9,
+        "height": 36
+      },
+      "label": "Reset case"
+    },
+    {
+      "t": 12432.3,
+      "x": 1075,
+      "y": 612,
+      "box": {
+        "x": 1017.4,
+        "y": 592.6,
+        "width": 115.1,
+        "height": 39
+      },
+      "label": "Reset case"
+    },
+    {
+      "t": 21691.7,
+      "x": 1145,
+      "y": 971,
+      "box": {
+        "x": 1052,
+        "y": 948.1,
+        "width": 186,
+        "height": 46
+      },
+      "label": "Erase primary record"
+    },
+    {
+      "t": 32059,
+      "x": 1157,
+      "y": 940,
+      "box": {
+        "x": 1075.2,
+        "y": 917,
+        "width": 162.9,
+        "height": 46
+      },
+      "label": "Scan all locations"
+    },
+    {
+      "t": 232625.3,
+      "x": 1146,
+      "y": 940,
+      "box": {
+        "x": 1053.2,
+        "y": 917,
+        "width": 184.9,
+        "height": 46
+      },
+      "label": "Restore from backup"
+    },
+    {
+      "t": 272943,
+      "x": 1162,
+      "y": 936,
+      "box": {
+        "x": 1085.2,
+        "y": 913.4,
+        "width": 152.9,
+        "height": 46
+      },
+      "label": "View certificate"
+    }
+  ],
+  "commands": [
+    {
+      "t": 21694,
+      "responseEnd": 23351.1,
+      "status": 200
+    },
+    {
+      "t": 32060.5,
+      "responseEnd": 32875.6,
+      "status": 200
+    },
+    {
+      "t": 232627.8,
+      "responseEnd": 233695.4,
+      "status": 200
+    }
+  ]
+}

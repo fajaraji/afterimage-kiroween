@@ -1,0 +1,192 @@
+{
+  "title": "Afterimage demo video (Kiroween 2026, Costume Contest)",
+  "version": 1,
+  "status": "approved by owner 2026-12-03 (see SCRIPT.md)",
+  "storyline": "Case ER-017",
+  "format": { "width": 1920, "height": 1080, "fps": 30, "targetSeconds": 168, "maxSeconds": 172 },
+  "budget": { "wordsPerSecond": 2.2, "maxNarrationWords": 260 },
+  "placeholders": {
+    "primaryClearAt": { "source": "evidence: case A, primary clear read time (UTC), via video/assets/run-data.js" },
+    "backupFoundAt": { "source": "evidence: case A, backup found read time (UTC), via run-data.js" },
+    "primaryReturnAt": { "source": "evidence: case A, return event time (UTC), via run-data.js" },
+    "snapshotVersion8": { "source": "evidence: case A AWS reads file, snapshot version ID cut to 8 characters" },
+    "recordTag": { "source": "evidence: case A AWS reads file, record tag shared by the S3 snapshot and the restored DynamoDB item" },
+    "verify1Excerpt": { "source": "repo:.kiro/specs/03-verification/requirements.md, VERIFY-1, verbatim excerpt of at most 12 words (task 7)" },
+    "cmd9Excerpt": { "source": "repo:.kiro/specs/02-deletion-replay/requirements.md, CMD-9, verbatim excerpt of at most 12 words (task 7)" },
+    "hookTrigger": { "source": "repo:.kiro/hooks/workspace-check.json, trigger and matcher (task 7)" },
+    "approvalLine": { "source": "repo:backend/docs/BUILD_LOG.md, one Owner approval line, verbatim excerpt of at most 12 words (task 7)" },
+    "backendTestSummary": { "source": "capture: video/capture/backend-tests.txt, summary of the backend npm test run on the recording day (task 7)" }
+  },
+  "claims": [
+    { "id": "c-problem", "text": "Backups can keep a copy of a record that was erased from the primary store, and a restore can bring it back.", "sources": ["repo:docs/backend-handoff.md", "repo:.kiro/steering/00-product.md"] },
+    { "id": "c-live", "text": "The app runs live on AWS, and the recording shows the Connected workspace label.", "sources": ["repo:backend/docs/BUILD_LOG.md", "repo:.kiro/specs/06-aws-serverless/tasks.md", "capture: video/capture click logs and takes (task 5)"] },
+    { "id": "c-fictional", "text": "Evelyn Marlow (CUS-0713) is a fictional customer and all data is synthetic.", "sources": ["repo:.kiro/steering/00-product.md", "repo:backend/docs/SECURITY-PRIVACY.md"] },
+    { "id": "c-erase-pending", "text": "After the erase the primary is not yet proven clear; it shows Recheck needed until a fresh read.", "sources": ["repo:lib/case.ts", "repo:.kiro/steering/01-guardrails.md"] },
+    { "id": "c-scan", "text": "The scan reads four stores; primary and analytics read clear, export and backup read found.", "sources": ["evidence: backend/docs/evidence/case-<hash>.json, case A (task 5)", "repo:docs/backend-contract.md"] },
+    { "id": "c-aws-empty", "text": "A consistent DynamoDB GetItem on the primary for this case returned no item before the restore.", "sources": ["evidence: backend/docs/evidence/case-<hash>-aws-reads.json, read 1 (task 5)"] },
+    { "id": "c-aws-snapshot", "text": "A retained S3 snapshot version of this case still holds CUS-0713 and the record tag.", "sources": ["evidence: backend/docs/evidence/case-<hash>-aws-reads.json, read 1 (task 5)"] },
+    { "id": "c-return", "text": "After the restore a new primary read found the record, and the app confirmed the return with a UTC stamp.", "sources": ["evidence: backend/docs/evidence/case-<hash>.json, return event (task 5)", "repo:components/Graveyard.tsx"] },
+    { "id": "c-cert", "text": "The certificate keeps the primary read before the import (no record) and the read after it (record found), each with a UTC time.", "sources": ["evidence: backend/docs/evidence/case-<hash>.json, certificate facts (task 5)", "repo:components/Evidence.tsx"] },
+    { "id": "c-tag", "text": "The restored DynamoDB item carries the same record tag as the S3 snapshot.", "sources": ["evidence: backend/docs/evidence/case-<hash>-aws-reads.json, read 2 (task 5)"] },
+    { "id": "c-replica", "text": "After a verified restore the analytics replica needs a recheck, and the recheck finds the copy again.", "sources": ["repo:.kiro/specs/10-demo-video/design.md", "evidence: case A recheck take (task 5)"] },
+    { "id": "c-kiro-steering", "text": "Steering files in .kiro/steering hold the rules, including never inferring deletion from an animation or an HTTP success.", "sources": ["repo:.kiro/steering/01-guardrails.md"] },
+    { "id": "c-kiro-specs", "text": "Kiro specs turned the rules into requirements, and the task lists put tests first.", "sources": ["repo:.kiro/specs/03-verification/requirements.md", "repo:.kiro/specs/02-deletion-replay/requirements.md", "repo:.kiro/specs/06-aws-serverless/tasks.md"] },
+    { "id": "c-kiro-hook", "text": "A Kiro hook is configured to validate the workspace when backend TypeScript is saved.", "sources": ["repo:.kiro/hooks/workspace-check.json"] },
+    { "id": "c-kiro-approvals", "text": "AWS steps were recorded with the owner's approval.", "sources": ["repo:backend/docs/BUILD_LOG.md"] },
+    { "id": "c-control", "text": "In a separate control case the verifier's read was blocked on purpose; the import succeeded, the record is back in DynamoDB, and the app confirmed no return.", "sources": ["evidence: backend/docs/evidence/case-<hash>.json, case B (task 6)", "evidence: backend/docs/evidence/case-<hash>-aws-reads.json, case B read (task 6)", "repo:.kiro/specs/02-deletion-replay/requirements.md"] },
+    { "id": "c-closing", "text": "Afterimage uses fictional data; the lesson is to read again after every restore.", "sources": ["repo:.kiro/steering/00-product.md"] }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 12,
+      "picture": "Live map after the scan: headstones on Primary database and Analytics replica, ghosts over File export and Backup vault. The Connected workspace label is visible.",
+      "onScreen": [
+        { "text": "Can you prove every copy is gone?", "verbatim": true, "source": "repo:components/Workspace.tsx" },
+        { "text": "Afterimage" },
+        { "text": "Fictional customer · Real AWS reads" }
+      ],
+      "narration": "A privacy officer erases a customer and closes the ticket. But backups keep copies, and one restore can bring her back.",
+      "pronunciation": [{ "word": "Afterimage", "say": "AFter-image", "note": "stress the first syllable" }],
+      "sources": ["repo:components/Workspace.tsx", "repo:docs/backend-handoff.md", "capture: take 1 (task 5)"],
+      "claims": ["c-problem", "c-live", "c-fictional"]
+    },
+    {
+      "id": "erase",
+      "start": 12,
+      "end": 25,
+      "picture": "Zoom in on the Connected workspace label. The drawn cursor clicks Erase primary record. The primary store shows Recheck needed.",
+      "onScreen": [
+        { "text": "Erased. Not yet proven." },
+        { "text": "Recheck needed", "verbatim": true, "source": "repo:lib/case.ts" }
+      ],
+      "narration": "This is Afterimage, live on AWS, with one fictional customer, Evelyn Marlow. A delete proves nothing yet, so the primary waits for a fresh read.",
+      "pronunciation": [
+        { "word": "AWS", "say": "A W S" },
+        { "word": "Evelyn Marlow", "say": "EV-uh-lin MAR-loh" }
+      ],
+      "sources": ["repo:lib/case.ts", "capture: erase click and response log (task 5)"],
+      "claims": ["c-live", "c-fictional", "c-erase-pending"]
+    },
+    {
+      "id": "scan",
+      "start": 25,
+      "end": 42,
+      "picture": "Scan all locations. Four reads land within 0.3 s. Ledger rows show UTC read times. A dashed path runs from the vault ghost to the primary.",
+      "onScreen": [
+        { "text": "Primary read: absent", "verbatim": true, "source": "repo:docs/backend-handoff.md" },
+        { "text": "Primary {{primaryClearAt}} UTC" },
+        { "text": "Backup read: present", "verbatim": true, "source": "repo:docs/backend-handoff.md" },
+        { "text": "Backup {{backupFoundAt}} UTC" }
+      ],
+      "narration": "Then it reads all four stores. A headstone means the read came back empty. A ghost means it found her. The replica followed the delete. The export and the backup did not.",
+      "pronunciation": [],
+      "sources": ["evidence: case A, scan facts (task 5)", "repo:docs/backend-handoff.md"],
+      "claims": ["c-scan"]
+    },
+    {
+      "id": "aws-reads",
+      "start": 42,
+      "end": 57,
+      "picture": "Zoom through the vault ghost into masked AWS CLI output of this case: DynamoDB GetItem with a consistent read and no Item, then S3 GetObject of the snapshot version holding CUS-0713.",
+      "onScreen": [
+        { "text": "This backup still holds Evelyn's record", "verbatim": true, "source": "repo:docs/backend-handoff.md" },
+        { "text": "AWS CLI · same case · IDs masked" },
+        { "text": "Snapshot version {{snapshotVersion8}}" }
+      ],
+      "narration": "The AWS CLI reads the same items. DynamoDB returns no item. One retained snapshot version in S3 still carries her customer ID.",
+      "pronunciation": [
+        { "word": "AWS CLI", "say": "A W S C L I" },
+        { "word": "DynamoDB", "say": "DYE-nuh-mo D B" },
+        { "word": "S3", "say": "S three" }
+      ],
+      "sources": ["evidence: case A AWS reads, read 1 (task 5)"],
+      "claims": ["c-aws-empty", "c-aws-snapshot"]
+    },
+    {
+      "id": "restore",
+      "start": 57,
+      "end": 80,
+      "picture": "One take. Restore from backup: the vault hinge, near silence, the apparition at +1.78 s, the return route from the Backup vault to the Primary, then the UTC return stamp.",
+      "onScreen": [
+        { "text": "Snapshot imported" },
+        { "text": "Return confirmed … Backup vault → Primary · {{primaryReturnAt}} UTC", "verbatim": true, "source": "repo:components/Graveyard.tsx" },
+        { "text": "New read found Evelyn again" }
+      ],
+      "narration": "So restore that snapshot, the way a team would after an outage. The import alone proves nothing. The new read does.",
+      "pronunciation": [],
+      "sources": ["evidence: case A, restore and return events (task 5)", "repo:components/Graveyard.tsx"],
+      "claims": ["c-return"]
+    },
+    {
+      "id": "certificate",
+      "start": 80,
+      "end": 104,
+      "picture": "View certificate on parchment: What changed at the primary database?, Last read before import, Read after import, each with a UTC time. The S3 record tag sits next to the restored DynamoDB tag. Back on the map, the analytics recheck shows Copy found.",
+      "onScreen": [
+        { "text": "What changed at the primary database?", "verbatim": true, "source": "repo:components/Evidence.tsx" },
+        { "text": "Same case. Same record tag." },
+        { "text": "Record tag {{recordTag}}" },
+        { "text": "The replica copied her back" }
+      ],
+      "narration": "The certificate keeps both primary reads: empty before the import, Evelyn after it. The restored item carries the snapshot's record tag. And the replica has copied her again.",
+      "pronunciation": [],
+      "sources": ["evidence: case A certificate facts and AWS reads, read 2 (task 5)"],
+      "claims": ["c-cert", "c-tag", "c-replica"]
+    },
+    {
+      "id": "kiro",
+      "start": 104,
+      "end": 134,
+      "picture": "A headstone's Verified clear becomes rule 2 of .kiro/steering/01-guardrails.md. Then VERIFY-1 and CMD-9 from the specs, the hook file, and one owner-approval line from the build log, each as a file card with its path as the label.",
+      "onScreen": [
+        { "text": ".kiro/steering/01-guardrails.md" },
+        { "text": "Never infer deletion from UI animation, HTTP success, or missing data…", "verbatim": true, "source": "repo:.kiro/steering/01-guardrails.md" },
+        { "text": ".kiro/specs/03-verification/requirements.md" },
+        { "text": "{{verify1Excerpt}}", "verbatim": true, "source": "repo:.kiro/specs/03-verification/requirements.md" },
+        { "text": ".kiro/hooks/workspace-check.json" },
+        { "text": "{{hookTrigger}}", "verbatim": true, "source": "repo:.kiro/hooks/workspace-check.json" },
+        { "text": "backend/docs/BUILD_LOG.md" },
+        { "text": "{{approvalLine}}", "verbatim": true, "source": "repo:backend/docs/BUILD_LOG.md" }
+      ],
+      "narration": "We built the backend with Kiro. Steering files hold the rules it could not break: never infer deletion from an animation or an HTTP success. Specs turned those rules into requirements, with tests listed first. A hook is set up to check the workspace whenever backend code is saved, and AWS steps waited for our approval.",
+      "pronunciation": [{ "word": "Kiro", "say": "KEE-roh" }, { "word": "HTTP", "say": "H T T P" }],
+      "sources": ["repo:.kiro/steering/01-guardrails.md", "repo:.kiro/hooks/workspace-check.json", "repo:backend/docs/BUILD_LOG.md"],
+      "claims": ["c-kiro-steering", "c-kiro-specs", "c-kiro-hook", "c-kiro-approvals"]
+    },
+    {
+      "id": "control",
+      "start": 134,
+      "end": 154,
+      "picture": "The Reset case dialog opens case B. Erase and scan. The verifier's read is blocked on purpose. Restore: the hinge, no apparition, primary labelled Out of scope (its event reads Unverified), the guide text, the certificate gap. The CLI then shows the record back in DynamoDB, read with the owner's credentials after the block was removed.",
+      "onScreen": [
+        { "text": "Control run · separate case" },
+        { "text": "Verifier read blocked on purpose" },
+        { "text": "Owner read, block removed" },
+        { "text": "Import succeeded. Verification failed." },
+        { "text": "No confirmed return" }
+      ],
+      "narration": "A control run, in a second case. We block the verifier's read on purpose. The import succeeds, and the record is back in DynamoDB. Afterimage still won't call it a return, because its own read failed.",
+      "pronunciation": [{ "word": "DynamoDB", "say": "DYE-nuh-mo D B" }],
+      "sources": ["evidence: case B (task 6)", "repo:.kiro/specs/02-deletion-replay/requirements.md"],
+      "claims": ["c-control"]
+    },
+    {
+      "id": "end",
+      "start": 154,
+      "end": 168,
+      "picture": "Back on case A's certificate, then the end card: the app icon carried in, the wordmark, the site URL and the repository URL, one low bell.",
+      "onScreen": [
+        { "text": "Proof is the last verified read" },
+        { "text": "Built with Kiro · fictional data only" },
+        { "text": "d3gqz5mr2cdh01.cloudfront.net" },
+        { "text": "github.com/fajaraji/afterimage-kiroween" }
+      ],
+      "narration": "Afterimage uses fictional data. The lesson is real: after every restore, read again.",
+      "pronunciation": [],
+      "sources": ["repo:.kiro/steering/00-product.md"],
+      "claims": ["c-closing"]
+    }
+  ]
+}

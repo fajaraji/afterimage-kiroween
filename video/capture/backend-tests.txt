@@ -1,0 +1,7 @@
+command: npm.cmd test (run from backend/)
+date: 2026-12-04
+exit: 0
+vitest test files: 26 passed
+vitest tests: 572 passed
+node:test tests: 21 passed
+failed: 0

@@ -1,0 +1,60 @@
+<template>
+  <style>
+    @font-face { font-family: "Germania One"; src: url("assets/fonts/germania-one-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+    #root { position: absolute; inset: 0; background: #120e15; overflow: hidden; font-family: "DM Sans", sans-serif; }
+    .foot { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    .slot { position: absolute; left: 860px; top: 112px; width: 640px; color: #f5e9df; font-weight: 600; font-size: 36px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .slot .ln { opacity: 0; }
+    .slot .acc { color: #f7a466; }
+    #cam { position: absolute; inset: 0; }
+    #kbg { position: absolute; inset: 0; background: #120e15; opacity: 0; }
+    .p { font-weight: 600; font-size: 40px; line-height: 48px; color: #f5e9df; overflow-wrap: anywhere; }
+    .sub { font-size: 30px; line-height: 40px; color: #cbb8ad; margin-top: 6px; }
+    .q { font-size: 50px; line-height: 68px; color: #f5e9df; margin-top: 30px; font-weight: 600; }
+    #k0 { position: absolute; left: 260px; top: 260px; width: 1400px; padding: 52px 60px; background: #1e1721; border: 2px solid #483541; opacity: 0; }
+    #k1 { position: absolute; left: 260px; top: 260px; width: 1400px; padding: 52px 60px; background: #1e1721; border: 2px solid #483541; opacity: 0; }
+    #k2 { position: absolute; left: 260px; top: 260px; width: 1400px; padding: 52px 60px; background: #1e1721; border: 2px solid #483541; opacity: 0; }
+    #k3 { position: absolute; left: 260px; top: 260px; width: 1400px; padding: 52px 60px; background: #1e1721; border: 2px solid #483541; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="kiro" data-width="1920" data-height="1080">
+    <div id="cam"><video id="foot" class="clip foot" data-start="0" data-duration="2.6" data-media-start="27.4" data-track-index="0"  src="assets/footage/caseA-30fps-intra.mp4" muted playsinline></video></div>
+    <div id="kbg" class="clip" data-start="2.2" data-duration="27.8" data-track-index="2"></div>
+    <div id="k0" class="clip" data-start="2.2" data-duration="9.4" data-track-index="3">
+      <div class="p">.kiro/steering/01-guardrails.md</div>
+      <div class="sub">Steering · rule 2</div>
+      <div class="q">Never infer deletion from UI animation, HTTP success, or missing data…</div>
+    </div>
+    <div id="k1" class="clip" data-start="11.6" data-duration="4.7" data-track-index="4">
+      <div class="p">.kiro/specs/03-verification/requirements.md</div>
+      <div class="sub">VERIFY-1</div>
+      <div class="q">THE SYSTEM SHALL have just performed a direct read of that store.</div><div class="sub">Test: does not report a return when the verifying primary read fails</div>
+    </div>
+    <div id="k2" class="clip" data-start="16.3" data-duration="4" data-track-index="5">
+      <div class="p">.kiro/hooks/workspace-check.json</div>
+      <div class="sub">Hook</div>
+      <div class="q">PostFileSave · node backend/scripts/validate-workspace.mjs --quiet</div>
+    </div>
+    <div id="k3" class="clip" data-start="20.3" data-duration="9.7" data-track-index="6">
+      <div class="p">backend/docs/BUILD_LOG.md</div>
+      <div class="sub">Build log</div>
+      <div class="q">Owner approval, for this step only: the read-only identity check</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#cam', { transformOrigin: '550px 678px' }, 0);
+    tl.to('#cam', { scale: 2.4, duration: 0.5, ease: 'power2.inOut' }, 0.3);
+    tl.to('#kbg', { opacity: 1, duration: 0.4, ease: 'power2.out' }, 2.2);
+    tl.set('#k0', { transformOrigin: '290px 418px' }, 0);
+    tl.fromTo('#k0', { scale: 0.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'power2.out' }, 2.2);
+    tl.to('#k1', { opacity: 1, duration: 0.3, ease: 'power2.out' }, 11.6);
+    tl.to('#k2', { opacity: 1, duration: 0.3, ease: 'power2.out' }, 16.3);
+    tl.to('#k3', { opacity: 1, duration: 0.3, ease: 'power2.out' }, 20.3);
+    tl.to('#k0', { opacity: 0, duration: 0.3 }, 11.3);
+    tl.to('#k1', { opacity: 0, duration: 0.3 }, 16);
+    tl.to('#k2', { opacity: 0, duration: 0.3 }, 20);
+    window.__timelines['kiro'] = tl;
+  </script>
+</template>
