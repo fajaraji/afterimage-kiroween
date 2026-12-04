@@ -406,7 +406,7 @@ const parchmentCss = `
   const id = 'end';
   const d = dur(id);
   const icon = readFileSync(join(videoDir, 'assets', 'icon.svg'), 'utf8').replace(/<svg /, '<svg id="ico" ');
-  const url = 'd3gqz5mr2cdh01.cloudfront.net';
+  const url = 'afterimage.web.id';
   const repo = 'github.com/fajaraji/afterimage-kiroween';
   scenes[id] = wrap(id, `
     #bg { position: absolute; inset: 0; background: #120e15; opacity: 0; }

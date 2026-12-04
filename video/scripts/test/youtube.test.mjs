@@ -22,7 +22,7 @@ test('title is at most 100 characters', () => {
 });
 
 test('description has the links, the fictional-data line and a Kiro summary', () => {
-  assert.match(description, /https:\/\/d3gqz5mr2cdh01\.cloudfront\.net/);
+  assert.match(description, /https:\/\/afterimage\.web\.id/);
   assert.match(description, /github\.com\/fajaraji\/afterimage-kiroween/);
   assert.match(description, /fictional data only/i);
   assert.match(description, /Kiro/);

@@ -1,25 +1,17 @@
 # Changelog
-
+Entries are newest first. Dates and evidence for each item are in `docs/BUILD_LOG.md`.
+## 2026-12-04
+- Custom domain for the CloudFront site: optional CDK context `afterimage:siteDomain` and `afterimage:siteCertificateArn` (`infra/lib/site-domain.ts`). The stack imports an existing us-east-1 ACM certificate and creates no DNS. The owner reports the deployment of https://afterimage.web.id. `infra/cdk.json` still names the old origin.
+- Demo video (168 s) approved and uploaded: https://youtu.be/nv6ybJa3pjE. Sources are in `video/`, evidence for two cases in `docs/evidence/`.
+- Devpost cover, logo and gallery screenshots added in `submission-assets/`.
+- Docs reconciled with the code: file index rebuilt, status texts, package READMEs, fixtures README.
+## 2026-12-03
+- Evaluation row 5 run on AWS (failed read after a restore import). Browser check through CloudFront. Cost Explorer export recorded. Kiro usage write-up (`docs/KIRO-USAGE.md`). Sanitized evidence export and submission audit (spec 05).
+## 2026-12-02
+- Frontend hosting moved to S3 and CloudFront on the same address as the API (spec 06 task 10). Reset on reload (task 11, ADR-0008).
+## 2026-12-01
+- Sandbox deploy of `AfterimageDev` and the evaluation table on AWS (spec 06 tasks 8.4 and 9).
 ## Merge into the Afterimage repo
-- Merged into the Afterimage repo. Category is Costume Contest (ADR-0007). Backend follows the frontend browser API (/cases). No cookies or visitor identifiers (ADR-0008). Specs 01, 02, 03, 05, 06 rewritten; 04, 07, 08, 09 and the Frankenstein-era docs marked superseded. Aws-adapters test fakes now page like real DynamoDB and S3.
-
-## [Unreleased]
-- Created project documentation, Kiro steering/specs/skills/agents/hooks, and minimal API/React development scaffold.
-- **Not implemented:** deletion engine, fault injection, verifier, timeline, ghost graph, or report generation.
-
-## 0.0.2 — 2026-11-07
-- Prepared AWS-first migration architecture, AWS CDK/Amplify/Step Functions/DynamoDB/SQS/S3 requirements and a read-only Strands+Bedrock investigator spec. No cloud resources deployed, SDKs installed or AWS smoke tests run.
-
-## 0.0.3 — 2026-11-07
-- Pivoted primary intended Kiroween category from Costume Contest to **Frankenstein**, retaining functional haunted UX.
-- Added Frankenstein strategy, claim-to-evidence matrix, Devpost draft, ADR-0005, Kiro spec 08 (requirements/design/tasks), steering, agent skill and demo reviewer updates.
-- Reconciled AWS/Strands/demo/roadmap/P0-vs-P1 priorities; included Bedrock-unavailable fallback and Nov 27 category readiness gate.
-- Updated workspace validation and submission audit; **no additional application features implemented or cloud resources deployed**.
-
-## 0.0.4 — 2026-11-07 (Agent-safety findings integration)
-- Kept the main Frankenstein AWS synthetic deletion-resurrection demo and read-only Strands investigator unchanged in priority and privilege.
-- Added ADR-0006, article-findings analysis, attributable action/evidence design, independent post-action verification plan, and a synthetic-only threat model.
-- Added spec 09 (P1 forensic action traces, P2 optional denied agent proposal), always-on safety steering and dedicated review skill.
-- Added TypeScript *type definitions* and two **illustrative-only** action evidence fixtures/schema. These are neither a working authorization gateway nor results from AWS.
-- Reconciled PRD, roadmaps, tests, security, Kiro prompts and Devpost claims; tightened workspace validation.
-- No cloud deployment, real agent interception, human-approval workflow, or runtime destructive-operation protection has been implemented.
+- Merged into the Afterimage repo. Category is Costume Contest (ADR-0007). Backend follows the frontend browser API (`/cases`). No cookies or visitor identifiers (ADR-0008). Specs 01, 02, 03, 05 and 06 rewritten. The Frankenstein-era plan (specs 04, 07 to 09, Strands and agent-action docs, ADRs 0004 to 0006) was removed. AWS adapter test fakes page like real DynamoDB and S3.
+## Earlier scaffold (0.0.1 to 0.0.4, 2026-11-07)
+- Project documentation, Kiro steering, specs, skills, agents and hook, and a minimal API scaffold. Versions 0.0.2 to 0.0.4 planned an AWS-first Strands investigator and a Frankenstein category; both plans were dropped and nothing of them was deployed.

@@ -12,7 +12,7 @@ Six specs, each with `requirements.md`, `design.md` and `tasks.md`:
 | `03-verification` | Verifier: a finding comes only from a direct read |
 | `05-reporting-submission` | Certificate data, sanitized evidence export, submission audit |
 | `06-aws-serverless` | Local handler, CDK stack, DynamoDB and S3 adapters, CloudFront site, AWS evaluation |
-| `10-demo-video` | Demo video plan (written; recording not started) |
+| `10-demo-video` | Demo video: capture, ElevenLabs voiceover, HyperFrames render, review (all 13 tasks checked) |
 
 `tasks.meta.json` in specs 01, 05, 06 and 10 holds Kiro's task execution history (execution ID, chat session ID, timestamp). The build log summarizes the time ranges. Unchecked tasks in `tasks.md` mean not done. Specs 02 and 03 still have unchecked tasks, each with an "Open:" note.
 
@@ -44,4 +44,4 @@ They are defined in the repository. The build log records no run of a named agen
 - Real AWS runs (`AfterimageDev`, `ap-southeast-1`) are recorded in spec 06 tasks 8.4, 9, 10.2 and 10.3, and in the evaluation row 5 entry.
 
 ## Outside Kiro
-The frontend was built by the repository owner with Codex before the backend plan was imported (commit `fe63f2e`, 2026-11-26). The demo video is made with HyperFrames and an ElevenLabs voiceover. The ElevenLabs client (`apps/api/src/elevenlabs.ts`) is a local tool for that voiceover. The deployed app does not import it.
+The frontend was built by the repository owner with Codex before the backend plan was imported (commit `fe63f2e`, 2026-11-26). The demo video is made with HyperFrames and an ElevenLabs voiceover. The ElevenLabs client (`apps/api/src/elevenlabs.ts`) and `video/scripts/elevenlabs.mjs` are local tools for that voiceover. The deployed app does not import it.

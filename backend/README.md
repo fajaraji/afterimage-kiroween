@@ -3,7 +3,7 @@
 >
 > **Direction:** the hackathon category is **Costume Contest** ([ADR-0007](docs/DECISIONS/0007-costume-contest-category.md)). The backend serves the frontend's [browser API](../docs/backend-contract.md) (`/cases`) and follows [`../docs/backend-handoff.md`](../docs/backend-handoff.md). The API sets no cookies and stores no visitor identifiers ([ADR-0008](docs/DECISIONS/0008-no-cookies-reset-on-reload.md)). The earlier Frankenstein plan was removed (ADR-0007).
 >
-> **Status: in development, not a finished product.** The dev stack `AfterimageDev` is deployed to a sandbox AWS account in `ap-southeast-1` (spec 06 task 8.4), and the frontend static export is served at https://d3gqz5mr2cdh01.cloudfront.net, with the API on the same address (task 10.2). The browser check at that address ran on 2026-12-02 and 2026-12-03 (task 10.3). The owner's AWS Cost Explorer export, received 2026-12-03, shows 0 USD for every listed service and in total (task 10.4). Its period, cost metric and export time were not given, and a zero is not a forecast; see "Cost" in `infra/README.md`. Details: [`infra/README.md`](infra/README.md) and [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
+> **Status:** the dev stack `AfterimageDev` is deployed to a sandbox AWS account in `ap-southeast-1` (spec 06 task 8.4). The frontend static export is served from CloudFront with the API on the same address (task 10.2), at https://afterimage.web.id (optional custom domain, see [`infra/README.md`](infra/README.md)). Task 9 ran the evaluation table on AWS, and the browser check at the CloudFront site ran on 2026-12-02 and 2026-12-03 (task 10.3). The owner's Cost Explorer export of 2026-12-03 shows 0 USD for every listed service (task 10.4). Its period and cost metric were not given, and a zero is not a forecast; see "Cost" in `infra/README.md`. The demo video (168 s) is uploaded: https://youtu.be/nv6ybJa3pjE. Specs 02 and 03 still list tasks marked "Open:". Details: [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
 
 Afterimage is a **synthetic-data-only demonstration** that an erased customer record can return from a retained backup, and that only a fresh read of the store proves it. It is **not** a production privacy-compliance platform or a universal deletion guarantee.
 
@@ -24,17 +24,18 @@ Afterimage is a **synthetic-data-only demonstration** that an erased customer re
 | 02-deletion-replay | Case commands and verified restore (folder name kept for history) |
 | 03-verification | Independent reads and evidence |
 | 05-reporting-submission | Certificate evidence and submission package |
-| 06-aws-serverless | AWS runtime: CDK, API, DynamoDB, S3, limits |
+| 06-aws-serverless | AWS runtime: CDK, API, DynamoDB, S3, limits, CloudFront site |
+| 10-demo-video | Demo video plan, capture, voiceover and review (all tasks done) |
 
-Spec number 04 is unused (ADR-0007).
+Numbers 04 and 07 to 09 are unused (ADR-0007).
 
 ## Repository overview
 - `apps/api/`: local Fastify dev shell; the deployed API is Lambda behind API Gateway.
 - `packages/contracts/`, `packages/engine/`, `packages/aws-adapters/`: contracts, pure logic, DynamoDB and S3 adapters.
 - `apps/lambdas/`: Lambda entry points bundled by the CDK app. The three routes run the `apps/api` handler over the AWS adapters (spec 06 task 8.2) and the replica fills the analytics table (task 6). Tested against in-process fakes, deployed in `AfterimageDev` (task 8.4) and exercised on AWS in task 9 (`docs/BUILD_LOG.md`).
-- `infra/`: AWS CDK v2 app. `cdk synth` passes locally; its one stack, `AfterimageDev`, is deployed to the sandbox account (see `infra/README.md`).
-- `fixtures/`: empty; copy test fixtures from `../lib/case.ts` (`startDemo`, `runDemo`).
-- `docs/`: `ARCHITECTURE`, `HACKATHON`, `DEMO`, `ACCEPTANCE-MATRIX`, `TEST-PLAN`, `ROADMAP`, `RISK-REGISTER`, `SECURITY-PRIVACY`, `AWS-COST-AND-SAFETY`, `FRONTEND-REQUESTS`, `KIRO-*`, `BUILD_LOG` and `DECISIONS/0001` to `0003`, `0007`, `0008`.
+- `infra/`: AWS CDK v2 app. Its one stack, `AfterimageDev`, is deployed to the sandbox account (see `infra/README.md`).
+- `fixtures/`: four fictional `CaseFile` snapshots (`case-start`, `case-erased`, `case-scanned`, `case-restored`), see `fixtures/README.md`.
+- `docs/`: `ARCHITECTURE`, `HACKATHON`, `DEMO`, `ACCEPTANCE-MATRIX`, `TEST-PLAN`, `ROADMAP`, `RISK-REGISTER`, `SECURITY-PRIVACY`, `AWS-COST-AND-SAFETY`, `FRONTEND-REQUESTS`, `KIRO-*`, `BUILD_LOG`, `KIRO-USAGE`, `DECISIONS/0001` to `0003`, `0007`, `0008` and `evidence/` (sanitized run files). [`FILE-INDEX.md`](FILE-INDEX.md) lists every tracked file.
 
 ## Scripts
 ```bash

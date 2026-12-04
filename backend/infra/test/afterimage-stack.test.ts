@@ -11,6 +11,7 @@ import { defineAfterimageApp } from '../lib/app';
 import { API_THROTTLE, AfterimageStack, LAMBDA_BUNDLING, MAX_ACTIVE_CASES, TTL_ATTRIBUTE } from '../lib/afterimage-stack';
 import { BUDGET_EMAIL_CONTEXT, BUDGET_USD_CONTEXT, parseBudgetEmail, parseBudgetUsd } from '../lib/budget';
 import { FRONTEND_ORIGIN_CONTEXT, parseFrontendOrigin } from '../lib/frontend-origin';
+import { parseSiteDomain } from '../lib/site-domain';
 
 const ORIGIN = 'https://site.afterimage.example';
 /** Fictional address on a reserved example domain (RFC 2606). Never put a real address in tests or docs. */
@@ -791,5 +792,46 @@ describe('app context (spec 06 task 8, AWS-9)', () => {
 
   it('refuses an invalid -c amount', () => {
     expect(() => defineAfterimageApp(appWith({ [BUDGET_EMAIL_CONTEXT]: BUDGET_EMAIL, [BUDGET_USD_CONTEXT]: '0' }))).toThrow(/budget amount/i);
+  });
+});
+
+describe('optional custom domain (AWS-11)', () => {
+  const DOMAIN = 'www.afterimage.example';
+  const CERT = 'arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012';
+  const withDomain = (frontendOrigin = `https://${DOMAIN}`) =>
+    Template.fromStack(
+      new AfterimageStack(testApp(), 'DomainStack', { ...BASE_PROPS, frontendOrigin, siteDomain: { domainName: DOMAIN, certificateArn: CERT } }),
+    );
+
+  it('adds the alias and the imported us-east-1 certificate, and keeps CORS on the same origin', () => {
+    const template = withDomain();
+    template.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({
+        Aliases: [DOMAIN],
+        ViewerCertificate: Match.objectLike({ AcmCertificateArn: CERT, SslSupportMethod: 'sni-only', MinimumProtocolVersion: 'TLSv1.2_2021' }),
+      }),
+    });
+    template.hasResourceProperties('AWS::ApiGatewayV2::Api', { CorsConfiguration: Match.objectLike({ AllowOrigins: [`https://${DOMAIN}`] }) });
+    expect(template.toJSON().Outputs.SiteUrl.Value).toBe(`https://${DOMAIN}`);
+  });
+
+  it('creates no certificate or DNS resource', () => {
+    const template = withDomain();
+    template.resourceCountIs('AWS::CertificateManager::Certificate', 0);
+    template.resourceCountIs('AWS::Route53::RecordSet', 0);
+  });
+
+  it('refuses a frontend origin that differs from the custom domain', () => {
+    expect(() => withDomain('https://d111111abcdef8.cloudfront.net')).toThrow(/frontendOrigin must be exactly/);
+  });
+
+  it('parses only a complete, exact domain and a us-east-1 certificate', () => {
+    expect(parseSiteDomain(undefined, undefined)).toBeUndefined();
+    expect(parseSiteDomain(DOMAIN, CERT)).toEqual({ domainName: DOMAIN, certificateArn: CERT });
+    expect(() => parseSiteDomain(DOMAIN, undefined)).toThrow(/both/);
+    expect(() => parseSiteDomain(undefined, CERT)).toThrow(/both/);
+    expect(() => parseSiteDomain('*.afterimage.example', CERT)).toThrow(/custom domain/);
+    expect(() => parseSiteDomain('https://www.afterimage.example', CERT)).toThrow(/custom domain/);
+    expect(() => parseSiteDomain(DOMAIN, CERT.replace('us-east-1', 'ap-southeast-3'))).toThrow(/us-east-1/);
   });
 });

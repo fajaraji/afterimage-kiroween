@@ -59,7 +59,7 @@ Paths are written from the repository root. Facts, commands and numbers are in `
 
 - [x] 4. Rehearse on the live site and choose the capture settings. (VIDEO-2, VIDEO-7, VIDEO-8)
   - Time limit: 45 min. APPROVAL: at most 2 throwaway cases.
-  - Use agent-browser with `--allowed-domains d3gqz5mr2cdh01.cloudfront.net` and a 1920×1080 viewport.
+  - Use agent-browser with `--allowed-domains afterimage.web.id` and a 1920×1080 viewport.
   - Compare agent-browser's video recording at device scale 2 and 1. If frames drop during the 5.65 s apparition, try headed Chrome recorded with ffmpeg `gdigrab`.
   - Inject an observation-only logger that changes nothing in the app. It records a time origin, every click (time, x, y, element box, button label) and each `/commands` response end (through PerformanceObserver).
   - Run erase, scan and restore.
@@ -196,7 +196,7 @@ Paths are written from the repository root. Facts, commands and numbers are in `
     - `video/scripts/test/youtube.test.mjs`: required links and credits present, valid chapters, no banned terms.
   - Done when: the tests pass, and the owner has the MP4, `captions.en.srt`, the thumbnail and the YouTube text. The owner uploads the video as public, adds the SRT as English captions, and sends the link.
 
-- [-] 13. Record the work in the repository and make one commit. (VIDEO-15)
+- [x] 13. Record the work in the repository and make one commit. (VIDEO-15)
   - Time limit: 45 min. APPROVAL of the file list before committing. Pushing is a separate approval.
   - Update:
     - `backend/docs/DEMO.md`: the final shot list, and the capture gates with evidence paths;

@@ -2,7 +2,7 @@
 
 **Erase a customer record. Restore a backup. Then read the primary again to see whether the record came back.**
 
-[Live demo](https://afterimage.web.id) | [Demo video (under 3 min)](https://youtu.be/nv6ybJa3pjE) | [How Kiro was used](backend/docs/KIRO-USAGE.md) | [Security and privacy](backend/docs/SECURITY-PRIVACY.md)
+[Live demo](https://afterimage.web.id) | [Demo video (under 3 min)](https://youtu.be/nv6ybJa3pjE) | [How Kiro was used](backend/docs/KIRO-USAGE.md) | [Security and privacy](backend/docs/SECURITY-PRIVACY.md) | [Demo shot list](backend/docs/DEMO.md) | [Build log](backend/docs/BUILD_LOG.md)
 
 Kiroween 2026, **Costume Contest**. A Halloween shadow theatre built around a real privacy problem: a deletion request can succeed in the primary database while copies survive in an analytics replica, a file export and a backup snapshot.
 
@@ -50,6 +50,7 @@ CloudFront --> API Gateway HTTP API --> Lambda (Node.js) --> DynamoDB + S3 (vers
 ```
 
 - Responses are synchronous and return the full case file. Commands are deduplicated by `commandId`. A stale `expectedRevision` returns 409.
+- **Same address for site and API.** CloudFront serves the static site from a private S3 bucket and sends `/cases` and `/cases/*` to the API, so browser calls are same-origin. The live site uses the custom domain `afterimage.web.id`; the stack imports an existing ACM certificate and does not manage DNS.
 - **No cookies and no visitor identifiers.** The unguessable case ID is the only access credential. Unknown or expired IDs return 404 and case data expires after a short TTL.
 - The server derives every table, key and path from the case ID. The client never names a resource.
 - State-proving DynamoDB reads use `ConsistentRead`. S3 checks name the versioning scope, because a delete marker can hide an object while older versions remain.
@@ -61,7 +62,7 @@ Contract: [docs/backend-contract.md](docs/backend-contract.md). Architecture: [b
 
 The backend was specified and built with Kiro. The root [`.kiro/`](.kiro) directory holds the work:
 
-- **Specs:** foundation, deletion replay, verification, reporting and submission, AWS serverless, and the demo video.
+- **Specs:** foundation (01), deletion replay (02), verification (03), reporting and submission (05), AWS serverless (06) and the demo video (10). Numbers 04 and 07 to 09 are unused.
 - **Steering:** product, guardrails, engineering, repo layout, API contracts, frontend and AWS-first rules, including the rule that no deploy, IAM change or spend happens without owner approval.
 - **Hook, agents and skills:** a save-time workspace check, three review and scenario agents, and four skills.
 
@@ -87,18 +88,21 @@ npm run validate:starter
 npm run audit:submission
 ```
 
-To point the frontend at an API, set `NEXT_PUBLIC_AFTERIMAGE_API_BASE` to the HTTPS API origin (for example `https://api.example.org/v1`) before building. The interface then switches to **Connected workspace**. Deployment steps are in [backend/infra/README.md](backend/infra/README.md). Deploying creates AWS resources and costs money, so do it only in an account you own.
+To point the frontend at an API, set `NEXT_PUBLIC_AFTERIMAGE_API_BASE` to the HTTPS API origin (for example `https://api.example.org/v1`) before building. The interface then switches to **Connected workspace**. Deployment steps, including the optional custom domain, are in [backend/infra/README.md](backend/infra/README.md). Deploying creates AWS resources and costs money, so do it only in an account you own.
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
 | `app/`, `components/`, `lib/`, `public/`, `tests/` | Next.js frontend |
-| `backend/apps/api` | Local Fastify dev shell and Lambda handlers |
-| `backend/packages/*` | Engine, verifier and store adapters |
-| `backend/infra` | CDK stack |
+| `backend/apps/api` | Request handler and local Fastify dev shell |
+| `backend/apps/lambdas` | Lambda entry points for the three routes and the analytics replica |
+| `backend/packages/*` | Contracts, engine and the DynamoDB and S3 adapters |
+| `backend/infra` | CDK stack: API, tables, buckets, CloudFront site, optional custom domain, budget alert |
 | `backend/docs` | Architecture, security, demo shot list, build log, evidence |
 | `video/` | Demo video sources |
+| `submission-assets/` | Devpost cover, logo and gallery screenshots with their HTML sources |
+| `docs/` | Browser API contract and the frontend team's backend handoff (Indonesian) |
 | `.kiro/` | Specs, steering, hook, agents, skills |
 
 ## Limits

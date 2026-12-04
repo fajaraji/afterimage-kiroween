@@ -13,7 +13,7 @@ Afterimage shows one fictional customer being erased, and then coming back from 
 
 Who it is for: privacy, security and platform teams who close an erasure ticket and need proof that backups, replicas and exports no longer hold the record.
 
-Live demo: https://d3gqz5mr2cdh01.cloudfront.net
+Live demo: https://afterimage.web.id
 Code: https://github.com/fajaraji/afterimage-kiroween
 fictional data only. Evelyn Marlow and CUS-0713 are made up. No real personal data is used.
 

@@ -7,7 +7,7 @@ The demo video is scored directly by the Kiroween 2026 Presentation criterion (2
 ## Requirements
 **VIDEO-1:** THE VIDEO SHALL run less than 2:55 (target 2:48) at 1920×1080 and 30 fps, in English, and SHALL be published publicly on YouTube.
 
-**VIDEO-2:** WHEN the video shows the main story, THE VIDEO SHALL use footage of one Connected case on `https://d3gqz5mr2cdh01.cloudfront.net` with the "Connected workspace" label visible, and SHALL show three facts of that case, each with its UTC read time: the primary read empty, a backup version holding the record, and a new primary read finding the restored record.
+**VIDEO-2:** WHEN the video shows the main story, THE VIDEO SHALL use footage of one Connected case on `https://afterimage.web.id` with the "Connected workspace" label visible, and SHALL show three facts of that case, each with its UTC read time: the primary read empty, a backup version holding the record, and a new primary read finding the restored record.
 
 **VIDEO-3:** THE VIDEO SHALL state within its first 12 seconds the problem, who it is for and why it matters, and SHALL show the app working end to end: erase, scan, restore and certificate.
 
