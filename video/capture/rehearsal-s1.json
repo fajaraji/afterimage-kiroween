@@ -1,0 +1,79 @@
+{
+  "schema": "afterimage.click-log/1",
+  "take": "rehearsal-s1",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "timeOriginEpochMs": 1796316704724,
+  "videoStartEpochMs": 1796316752876,
+  "videoStartUncertaintyMs": 300,
+  "note": "Times are milliseconds from the start of the recording.",
+  "clicks": [
+    {
+      "t": 20292.3,
+      "x": 1145,
+      "y": 971,
+      "box": {
+        "x": 1052,
+        "y": 948.1,
+        "width": 186,
+        "height": 46
+      },
+      "label": "Erase primary record"
+    },
+    {
+      "t": 29132.4,
+      "x": 1157,
+      "y": 940,
+      "box": {
+        "x": 1075.2,
+        "y": 917,
+        "width": 162.9,
+        "height": 46
+      },
+      "label": "Scan all locations"
+    },
+    {
+      "t": 40874.3,
+      "x": 1146,
+      "y": 940,
+      "box": {
+        "x": 1053.2,
+        "y": 917,
+        "width": 184.9,
+        "height": 46
+      },
+      "label": "Restore from backup"
+    },
+    {
+      "t": 69560.6,
+      "x": 1162,
+      "y": 971,
+      "box": {
+        "x": 1085.2,
+        "y": 948.1,
+        "width": 152.9,
+        "height": 46
+      },
+      "label": "View certificate"
+    }
+  ],
+  "commands": [
+    {
+      "t": 20297.1,
+      "responseEnd": 21979.9,
+      "status": 200
+    },
+    {
+      "t": 29134.8,
+      "responseEnd": 29885.5,
+      "status": 200
+    },
+    {
+      "t": 40876.4,
+      "responseEnd": 41669.5,
+      "status": 200
+    }
+  ]
+}

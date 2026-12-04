@@ -1,0 +1,34 @@
+<template>
+  <style>
+    @font-face { font-family: "Germania One"; src: url("assets/fonts/germania-one-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Sans"; src: url("assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+    #root { position: absolute; inset: 0; background: #120e15; overflow: hidden; font-family: "DM Sans", sans-serif; }
+    .foot { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    .slot { position: absolute; left: 860px; top: 112px; width: 640px; color: #f5e9df; font-weight: 600; font-size: 36px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .slot .ln { opacity: 0; }
+    .slot .acc { color: #f7a466; }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="cam"><video id="foot" class="clip foot" data-start="0" data-duration="12" data-media-start="40" data-track-index="0"  src="assets/footage/caseA-30fps-intra.mp4" muted playsinline></video></div>
+    <div id="s1" class="clip slot" data-start="0.3" data-duration="2.7" data-track-index="6">
+      <div class="ln" id="s1-0">Can you prove every copy is gone?</div>
+    </div>
+    <div id="s2" class="clip slot" data-start="3.1" data-duration="3.5" data-track-index="7">
+      <div class="ln" id="s2-0">Afterimage</div>
+      <div class="ln" id="s2-1">Fictional customer · Real AWS reads</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#cam', { transformOrigin: '760px 640px' }, 0);
+    tl.to('#s1-0', { opacity: 1, duration: 0.25, ease: 'power2.out' }, 0.3);
+    tl.to('#s2-0', { opacity: 1, duration: 0.25, ease: 'power2.out' }, 3.1);
+    tl.to('#s2-1', { opacity: 1, duration: 0.25, ease: 'power2.out' }, 3.45);
+    tl.to('#s1-0', { opacity: 0, duration: 0.2 }, 2.8);
+    tl.to('#s2-0, #s2-1', { opacity: 0, duration: 0.2 }, 6.4);
+    tl.to('#cam', { scale: 1.6, duration: 0.5, ease: 'power2.inOut' }, 4.6);
+    tl.to('#cam', { scale: 1, duration: 0.5, ease: 'power2.inOut' }, 11.4);
+    window.__timelines['hook'] = tl;
+  </script>
+</template>

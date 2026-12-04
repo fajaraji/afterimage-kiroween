@@ -1,0 +1,187 @@
+{
+  "schema": "afterimage-evidence/1",
+  "exportedAt": "2026-12-03T17:32:34.410Z",
+  "commit": {
+    "sha": "41ffac6998f038540686044009c98354a936d3bc",
+    "dirty": true
+  },
+  "source": "remote-api",
+  "case": {
+    "idHash": "b26a88a4153a",
+    "revision": 4,
+    "reference": "ER-017",
+    "subject": {
+      "name": "Evelyn Marlow",
+      "id": "CUS-0713"
+    },
+    "startedAt": "2026-12-03T17:28:53.372Z",
+    "erasureRequested": true
+  },
+  "facts": {
+    "restore": {
+      "status": "recorded",
+      "seq": 7,
+      "at": "2026-12-03T17:30:52.452Z"
+    },
+    "primaryClearBeforeRestore": {
+      "status": "verified",
+      "seq": 3,
+      "at": "2026-12-03T17:29:42.413Z",
+      "reason": null
+    },
+    "backupHeldRecord": {
+      "status": "verified",
+      "seq": 6,
+      "at": "2026-12-03T17:29:42.676Z",
+      "reason": null
+    },
+    "primaryReturnedAfterRestore": {
+      "status": "verified",
+      "seq": 8,
+      "at": "2026-12-03T17:30:52.492Z",
+      "reason": null
+    }
+  },
+  "reads": [
+    {
+      "store": "primary",
+      "resource": "customers",
+      "finding": "returned",
+      "status": "verified",
+      "checkedAt": "2026-12-03T17:30:52.492Z",
+      "pendingCheck": false,
+      "sourceId": "backup"
+    },
+    {
+      "store": "analytics",
+      "resource": "customer-analytics",
+      "finding": "found",
+      "status": "verified",
+      "checkedAt": "2026-12-03T17:32:01.552Z",
+      "pendingCheck": false,
+      "sourceId": "primary"
+    },
+    {
+      "store": "export",
+      "resource": "exports/customers.csv",
+      "finding": "found",
+      "status": "verified",
+      "checkedAt": "2026-12-03T17:29:42.610Z",
+      "pendingCheck": false,
+      "sourceId": "primary"
+    },
+    {
+      "store": "backup",
+      "resource": "snapshots/SNP-0042",
+      "finding": "found",
+      "status": "verified",
+      "checkedAt": "2026-12-03T17:29:42.676Z",
+      "pendingCheck": false,
+      "sourceId": "primary"
+    }
+  ],
+  "snapshot": {
+    "id": "SNP-0042",
+    "resource": "snapshots/SNP-0042",
+    "restoredFrom": "SNP-0042",
+    "versionId": null
+  },
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-03T17:28:53.372Z",
+      "kind": "opened",
+      "store": null,
+      "read": false,
+      "result": null,
+      "title": "Case opened",
+      "detail": "A fictional customer record was seeded across four storage locations."
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-03T17:29:30.600Z",
+      "kind": "erasure",
+      "store": "primary",
+      "read": false,
+      "result": null,
+      "title": "Primary erasure requested",
+      "detail": "The active record was removed. A new inspection is due."
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-03T17:29:42.413Z",
+      "kind": "inspection",
+      "store": "primary",
+      "read": true,
+      "result": "clear",
+      "title": "Primary database · Verified clear",
+      "detail": "The read found no matching customer record."
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-03T17:29:42.432Z",
+      "kind": "inspection",
+      "store": "analytics",
+      "read": true,
+      "result": "clear",
+      "title": "Analytics replica · Verified clear",
+      "detail": "The read found no matching customer record."
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-03T17:29:42.610Z",
+      "kind": "inspection",
+      "store": "export",
+      "read": true,
+      "result": "found",
+      "title": "File export · Copy found",
+      "detail": "The read returned a matching customer record."
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-03T17:29:42.676Z",
+      "kind": "inspection",
+      "store": "backup",
+      "read": true,
+      "result": "found",
+      "title": "Backup vault · Copy found",
+      "detail": "The read returned a matching customer record."
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-03T17:30:52.452Z",
+      "kind": "restore",
+      "store": "backup",
+      "read": false,
+      "result": null,
+      "title": "Backup restored",
+      "detail": "Snapshot SNP-0042 was imported from the backup vault into the primary database."
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-03T17:30:52.492Z",
+      "kind": "return",
+      "store": "primary",
+      "read": true,
+      "result": "returned",
+      "title": "Primary database · Resurrected",
+      "detail": "A read confirmed the record returned from snapshot SNP-0042 in the backup vault."
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-03T17:32:01.552Z",
+      "kind": "inspection",
+      "store": "analytics",
+      "read": true,
+      "result": "found",
+      "title": "Analytics replica · Copy found",
+      "detail": "The read returned a matching customer record."
+    }
+  ],
+  "limitations": [
+    "Fictional data only. Every result is copied from the case file the API returned; the export makes no store read of its own.",
+    "A missing, failed, pending or unrecognized read is unverified. Unverified is never a pass.",
+    "The S3 VersionId of the snapshot is held by the server and is not in this file.",
+    "Read through the deployed browser API."
+  ]
+}

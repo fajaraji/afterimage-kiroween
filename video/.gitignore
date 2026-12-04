@@ -1,0 +1,16 @@
+# Media and copied app assets stay out of git (spec 10, VIDEO-13).
+assets/footage/
+assets/stills/
+assets/voice/
+assets/voice-candidates/
+assets/sfx/
+assets/audio/
+assets/fonts/
+assets/licenses/
+assets/icon.svg
+
+# Renders, HyperFrames cache and media cache
+renders/
+.hyperframes/
+.media/
+node_modules/

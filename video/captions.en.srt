@@ -1,0 +1,158 @@
+1
+00:00:00,300 --> 00:00:03,863
+A privacy officer erases a
+customer and closes the ticket.
+
+2
+00:00:04,096 --> 00:00:08,020
+But backups keep copies, and
+one restore can bring her back.
+
+3
+00:00:12,300 --> 00:00:15,794
+This is Afterimage, live on AWS,
+
+4
+00:00:15,957 --> 00:00:17,733
+with one fictional customer,
+
+5
+00:00:17,850 --> 00:00:20,066
+Evelyn Marlow.
+
+6
+00:00:20,497 --> 00:00:22,265
+A delete proves nothing yet,
+
+7
+00:00:22,285 --> 00:00:24,896
+so the primary waits for a fresh read.
+
+8
+00:00:25,300 --> 00:00:27,308
+Then it reads all four stores.
+
+9
+00:00:27,401 --> 00:00:29,781
+A headstone means the
+read came back empty.
+
+10
+00:00:29,956 --> 00:00:32,033
+A ghost means it found her.
+
+11
+00:00:32,208 --> 00:00:34,030
+The replica followed the delete.
+
+12
+00:00:34,205 --> 00:00:36,596
+The export and the backup did not.
+
+13
+00:00:42,300 --> 00:00:45,689
+The AWS CLI reads the same items.
+
+14
+00:00:46,050 --> 00:00:49,103
+DynamoDB returns no item.
+
+15
+00:00:49,649 --> 00:00:54,896
+One retained snapshot version in
+S3 still carries her customer ID.
+
+16
+00:00:57,300 --> 00:01:00,840
+So restore that snapshot, the
+way a team would after an outage.
+
+17
+00:01:07,600 --> 00:01:09,271
+The import alone proves nothing.
+
+18
+00:01:09,504 --> 00:01:11,175
+The new read does.
+
+19
+00:01:23,000 --> 00:01:27,388
+The certificate keeps both primary
+reads: empty before the import,
+
+20
+00:01:27,412 --> 00:01:28,572
+Evelyn after it.
+
+21
+00:01:28,805 --> 00:01:31,567
+The restored item carries
+the snapshot's record tag.
+
+22
+00:01:31,742 --> 00:01:34,621
+And the replica has copied her again.
+
+23
+00:01:46,000 --> 00:01:48,066
+We built the backend with Kiro.
+
+24
+00:01:48,426 --> 00:01:52,934
+Steering files hold the rules it could
+not break: never infer deletion from an
+
+25
+00:01:52,954 --> 00:01:55,519
+animation or an HTTP success.
+
+26
+00:01:55,810 --> 00:01:58,085
+Specs turned those
+rules into requirements,
+
+27
+00:01:58,214 --> 00:01:59,734
+with tests listed first.
+
+28
+00:01:59,967 --> 00:02:03,635
+A hook is set up to check the workspace
+whenever backend code is saved,
+
+29
+00:02:03,868 --> 00:02:06,630
+and AWS steps waited for our approval.
+
+30
+00:02:16,900 --> 00:02:19,151
+A control run, in a second case.
+
+31
+00:02:19,443 --> 00:02:21,566
+We block the verifier's read on purpose.
+
+32
+00:02:21,799 --> 00:02:26,686
+The import succeeds, and the
+record is back in DynamoDB.
+
+33
+00:02:27,047 --> 00:02:29,333
+Afterimage still won't call it a return,
+
+34
+00:02:29,357 --> 00:02:31,586
+because its own read failed.
+
+35
+00:02:39,000 --> 00:02:41,240
+Afterimage uses fictional data.
+
+36
+00:02:41,473 --> 00:02:44,421
+The lesson is real: after every restore,
+
+37
+00:02:44,515 --> 00:02:45,605
+read again.

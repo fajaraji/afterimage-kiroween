@@ -1,0 +1,25 @@
+{
+    "schema":  "afterimage-aws-reads/1",
+    "caseHash":  "59ecb1ac8fc3",
+    "exportedAt":  "2026-12-03T17:51:43.921Z",
+    "region":  "ap-southeast-1",
+    "note":  "Masked output of one read-only AWS CLI call on the control case (case B), made with the owner credentials after the temporary IAM Deny on the verifier role was removed. Logical names only; case ID, account ID, ARNs and physical names are removed. Version and command IDs are cut to 8 characters.",
+    "primaryAfter":  {
+                         "at":  "2026-12-03T17:51:26.603Z",
+                         "command":  "dynamodb get-item --consistent-read --return-consumed-capacity TOTAL (Customers table, key SUBJECT#CUS-0713), owner credentials",
+                         "consistentRead":  true,
+                         "ok":  true,
+                         "consumedCapacityUnits":  1,
+                         "item":  {
+                                      "subjectId":  "CUS-0713",
+                                      "name":  "Evelyn Marlow",
+                                      "tag":  "aywG8klJHrKB_dp2",
+                                      "synthetic":  true,
+                                      "restoredFrom":  {
+                                                           "snapshotId":  "SNP-0042",
+                                                           "versionIdPrefix":  "R0Nt5cy7",
+                                                           "commandIdPrefix":  "93d9c339"
+                                                       }
+                                  }
+                     }
+}

@@ -1,0 +1,64 @@
+{
+    "schema":  "afterimage-aws-reads/1",
+    "caseHash":  "b26a88a4153a",
+    "exportedAt":  "2026-12-03T17:36:36.075Z",
+    "region":  "ap-southeast-1",
+    "stack":  {
+                  "name":  "dev stack",
+                  "status":  "UPDATE_COMPLETE",
+                  "lastUpdatedTime":  "2026-12-02T14:23:27.974000+00:00"
+              },
+    "versionScope":  "The case objects bucket is versioned. The snapshot body below was read with get-object --version-id for the version named here, not as the latest object. The version listing shows 2 object versions for this case, both marked latest.",
+    "note":  "Masked output of read-only AWS CLI calls on this case. Logical names only; case ID, account ID, ARNs, physical names and the case ID inside the snapshot body are removed. Version and command IDs are cut to 8 characters.",
+    "primaryBefore":  {
+                          "at":  "2026-12-03T17:30:10.955Z",
+                          "command":  "dynamodb get-item --consistent-read --return-consumed-capacity TOTAL (Customers table, key SUBJECT#CUS-0713)",
+                          "consistentRead":  true,
+                          "ok":  true,
+                          "item":  null,
+                          "consumedCapacityUnits":  1.0
+                      },
+    "objectVersions":  [
+                           {
+                               "key":  "exports/customers.csv",
+                               "versionIdPrefix":  "syDYqlBb",
+                               "isLatest":  true
+                           },
+                           {
+                               "key":  "snapshots/SNP-0042.json",
+                               "versionIdPrefix":  "VGPZDjrl",
+                               "isLatest":  true
+                           }
+                       ],
+    "snapshotVersion":  {
+                            "at":  "2026-12-03T17:30:37.973Z",
+                            "command":  "s3api get-object --version-id (case objects bucket, snapshots/SNP-0042.json)",
+                            "versionIdPrefix":  "VGPZDjrl",
+                            "body":  {
+                                         "snapshotId":  "SNP-0042",
+                                         "synthetic":  true,
+                                         "subjectId":  "CUS-0713",
+                                         "name":  "Evelyn Marlow",
+                                         "tag":  "ixmSzFkgXZPK5yjp"
+                                     }
+                        },
+    "primaryAfter":  {
+                         "at":  "2026-12-03T17:31:12.802Z",
+                         "command":  "dynamodb get-item --consistent-read --return-consumed-capacity TOTAL (Customers table, key SUBJECT#CUS-0713)",
+                         "consistentRead":  true,
+                         "ok":  true,
+                         "consumedCapacityUnits":  1.0,
+                         "item":  {
+                                      "subjectId":  "CUS-0713",
+                                      "name":  "Evelyn Marlow",
+                                      "tag":  "ixmSzFkgXZPK5yjp",
+                                      "synthetic":  true,
+                                      "restoredFrom":  {
+                                                           "snapshotId":  "SNP-0042",
+                                                           "versionIdPrefix":  "VGPZDjrl",
+                                                           "commandIdPrefix":  "cf83c58f"
+                                                       }
+                                  }
+                     }
+}
+

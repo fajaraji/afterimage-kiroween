@@ -1,0 +1,6 @@
+{
+    "schema":  "afterimage-postcheck/1",
+    "checkedAt":  "2026-12-03T17:54:41Z",
+    "note":  "Fresh post-check case after the temporary IAM Deny was removed. Erase, scan and restore ran on the live site. The primary database showed Resurrected. The post-check case ID was not kept; its hash is not recorded.",
+    "primaryState":  "Resurrected"
+}

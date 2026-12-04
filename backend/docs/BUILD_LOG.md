@@ -1,20 +1,20 @@
-# Build log / Kiro evidence journal
+﻿# Build log / Kiro evidence journal
 
 Each entry below records one Kiro session or one AWS run: what was approved, what ran, the results that were observed, and what stayed open. Entries are written from the session's own output, test runs, git history and the files in the root `.kiro/`. Nothing is filled in from memory or estimated. A check that was not run is written as not run.
 
 Dates are UTC. Committed work is dated from `git log` commit times. Backend work after commit `18c30e5` (2026-11-26 18:04 UTC) is not committed yet on branch `afterimage-backend`, so those entries carry the date the session wrote. Five early entries had no date. Three of them (spec 06 tasks 1, 2 and 3) now carry a "started" time taken from Kiro's task execution history in `tasks.meta.json` (the first execution timestamp of that task). The repeat of task 2 after task 11 and the specs 02 and 03 audit have no separate record there and stay undated.
 
-## Submission status (spec 05, REPORT-5 and REPORT-6), as of 2026-12-03
+## Submission status (spec 05, REPORT-5 and REPORT-6), as of 2026-12-04
 
 | Item | Status | Evidence |
 |---|---|---|
 | Open source license at the repository root | Present | `LICENSE`; checked by `scripts/audit-submission.mjs` |
 | Root `.kiro/` with specs, steering and hooks | Present; partly uncommitted | 5 specs, 8 steering files, 1 hook, 3 agents, 4 skills (list below). Many `.kiro/` changes are uncommitted (`git status`) |
-| Honest write-up of the Kiro specs, steering and hooks used | Pending | No `backend/docs/KIRO-USAGE.md` and no Kiro section in the root `README.md` yet |
-| Public repository | Not confirmed | `origin` is `https://github.com/fajaraji/afterimage-kiroween.git`; visibility not checked |
-| Demo video under 3:00 | Pending | Not recorded; no video link exists |
-| Sanitized evidence file for the video run | Pending | `scripts/export-evidence.mjs` exists (spec 05 task 3); `docs/evidence/` does not exist yet |
-| AWS deployment | Recorded | `AfterimageDev` deployed to a sandbox account in `ap-southeast-1` on 2026-12-01 (spec 06 task 8.4 step 4), updated on 2026-12-02 (task 9, task 10.2 gates 2 and 3). Exercised by task 9 parts A and B and task 10.3. Row 5 of the evaluation table (a failed read) was not tested on AWS |
+| Honest write-up of the Kiro specs, steering and hooks used | Written 2026-12-03 | `backend/docs/KIRO-USAGE.md` (uncommitted) |
+| Public repository | Confirmed 2026-12-03 | `gh repo view fajaraji/afterimage-kiroween`: visibility PUBLIC, license MIT |
+| Demo video under 3:00 | Cut approved 2026-12-04; uploaded (link supplied by owner) | 168 s cut approved by the owner (`video/REVIEW.md`); upload text in `video/YOUTUBE.md`. **YouTube link:** https://youtu.be/nv6ybJa3pjE. Muted playback and a fresh-browser check are not done |
+| Sanitized evidence file for the video run | Present, 2026-12-03 | `docs/evidence/case-b26a88a4153a.json` (main run) and `case-59ecb1ac8fc3.json` (control run), each with a masked `-aws-reads.json`; `case-59ecb1ac8fc3-postcheck.json` for the post-check case. Exported with `dirty: true` (committed after recording) |
+| AWS deployment | Recorded | `AfterimageDev` deployed to a sandbox account in `ap-southeast-1` on 2026-12-01 (spec 06 task 8.4 step 4), updated on 2026-12-02 (task 9, task 10.2 gates 2 and 3). Exercised by task 9 parts A and B and task 10.3. Row 5 of the evaluation table (a failed read) was tested on AWS on 2026-12-03 with a temporary IAM Deny (entry "Demo video" below) |
 | Public build | Deployed, Connected mode | `https://d3gqz5mr2cdh01.cloudfront.net` (task 10.2); browser check in task 10.3 |
 | Measured cost | Recorded with limits | Owner's Cost Explorer export, 0 USD for every listed service; period and metric not given (task 10.4 part 2) |
 
@@ -881,3 +881,31 @@ Final evaluation table (part A: API with direct store reads, 2026-12-01; part B:
 - Cleanup: the HAR, the helper script, the key files and the name file in `backend/tmp/` were deleted; the browser session was closed. Both cases expire with the 1-hour TTL. The restored primary item of case `3c6580a14cdd` stays until its `expiresAt`.
 - Result: row 5 PASS on AWS for a failed read after the import: the import is recorded, there is no `return`, the primary is unverified, the journal says `failed`, and the page shows the gap without the return scene. Not covered: a read time-out, and a failed read during `scan` (not part of issue #23).
 - Files changed: this log only.
+### 2026-12-03 · Spec 10: demo video spec written from the approved plan (docs only)
+- Owner decisions (planning session, same day):
+  - storyline "Case ER-017";
+  - finish within 24 hours;
+  - the agent records the live site with agent-browser and asks the owner to sign in to HyperFrames;
+  - the control run is a failed verifying read made with a temporary IAM Deny on `VerifierRole`;
+  - commit after recording, so the evidence files will say `dirty: true`;
+  - study the 2025 winning videos before the script is final.
+- Sources read in the planning session: the live Kiroween 2026 rules (through a reader service, because the page blocks automated fetches), an archived 2025 project gallery, the InteractionKit repository (2025 Grand Prize, per its description), ElevenLabs and HyperFrames documentation, and the repository files named in the spec. The 2026 rules weight five criteria at 20% each, including Presentation, and add a Best Demo bonus.
+- Files: `.kiro/specs/10-demo-video/requirements.md` (VIDEO-1 to VIDEO-15), `design.md`, `tasks.md` (13 tasks, none started); `.kiro/README.md` (spec count); this log.
+- Not run: no HyperFrames, agent-browser, AWS, ElevenLabs or other network call, no install, no frontend change, no commit.
+- Checks: `node backend/scripts/validate-workspace.mjs`: passed (it does not list spec 10, so it does not check the new folder). `node backend/scripts/audit-submission.mjs`: 9 PASS, 3 FAIL, 4 UNKNOWN before → 8 PASS, 4 FAIL, 4 UNKNOWN after. The one added FAIL is the existing ".kiro committed" check, which now lists the three untracked spec 10 files. The leftover-category check still lists the same 9 `backend/FILE-INDEX.md` lines and flags no new line.
+### 2026-12-03 - Submission items: Kiro write-up, repository check, stale index entries (docs only)
+- Added `docs/KIRO-USAGE.md`: specs, steering, hook, agents and skills as they exist, what the log records about their use, and what was not used (MCP calls, property-based testing, powers). It repeats the log's statement that no run of a named agent or skill is recorded.
+- `gh repo view fajaraji/afterimage-kiroween --json visibility,licenseInfo`: visibility PUBLIC, license MIT. The submission status table now says so.
+- `FILE-INDEX.md`: removed 9 lines for files that no longer exist (the earlier category plan) and reworded its header. The leftover-category audit check now passes.
+- Owner confirmed that ElevenLabs is only a local tool for the demo voiceover. `docs/SECURITY-PRIVACY.md` (no third-party calls) stays accurate for the deployed app.
+- Still open: the sanitized evidence file (needs the recorded run), the demo video and its link, committing `.kiro/specs/10-demo-video/` and these docs, and the specs 02 and 03 items marked "Open:". Not run: any AWS call, build, tests or commit.
+### 2026-12-03 to 2026-12-04 · Demo video (spec 10, tasks 1 to 13)
+- **Approvals (VIDEO-8), each given by the owner before the step ran:** tool and AWS identity checks; the script text before any ElevenLabs credits; 2 rehearsal cases; the main run (1 case plus 1 spare, read-only AWS calls); the exact IAM Deny commands and policy JSON (1 case plus 1 post-check case); the ElevenLabs batches and the voice, picked by ear; the preview of the full cut (2026-12-04). Commit and push are separate approvals.
+- **Cases (by hash of the case ID):** rehearsal `84837ee01d89` and `9e0575908399`; main run (case A) `b26a88a4153a`; control run (case B) `59ecb1ac8fc3`. The post-check case is recorded in `case-59ecb1ac8fc3-postcheck.json`. Page loads also opened a few unused cases. The spare case was not used. IDs were held only in `%TEMP%` state files, deleted afterwards.
+- **AWS calls (read-only, owner credentials, `ap-southeast-1`):** `dynamodb get-item --consistent-read` on the Customers table before and after the restore (case A 17:30:10Z no item; 17:31:12Z item with `restoredFrom` SNP-0042, tag equal to the snapshot's), `s3api list-object-versions` and `get-object` on the snapshot version, `cloudformation describe-stacks` and `describe-stack-resources`. Case B: `get-item` at 17:51:26Z found the item back. Details: `video/CAPTURE.md` and `docs/evidence/*-aws-reads.json` (masked).
+- **IAM Deny (case B):** inline policy `AfterimageVideoControlDenyPrimaryRead` (one `Deny dynamodb:GetItem` on the Customers table) on the stack's `VerifierRole`. Added 2026-12-03T17:45:27Z, removed 2026-12-03T17:48:50Z (3 min 23 s). After removal, `list-role-policies` showed only the stack policy and `simulate-principal-policy` returned `allowed`. The restore ran 182 s after the add. Result: a `restore` event, an "unverified" inspection, no `return` event, primary "Out of scope". A post-check case a few minutes later showed "Resurrected". During the Deny, any visitor's restore would have failed to verify. This tested row 5 of the evaluation table on AWS.
+- **Evidence:** exported within the hour of each case with `npm run export:evidence`, `dirty: true` (work was committed after recording). Both case files passed the leak checks in `video/scripts/test/evidence.test.mjs`. One slip is recorded in `CAPTURE.md`: the snapshot body in S3 contains the case ID and one console print of it appeared in the agent session output; no committed file contains it.
+- **ElevenLabs:** used for the video only, through `video/scripts/elevenlabs.mjs` (narration with word timings, and sound effects with `eleven_text_to_sound_v3`). The key stays in the root `.env`; it was not printed or logged, and the agent did not read it. The plan tier was not confirmed, so the YouTube title carries "elevenlabs.io". Nothing in the deployed app calls ElevenLabs.
+- **Review:** `demo-reviewer` and `privacy-reviewer` custom agents ran on the script and evidence (output in `video/audits/`); the cut was reviewed in `video/REVIEW.md` (66 video tests pass, `check --json` 0 errors). Today's backend `npm.cmd test` summary: `video/capture/backend-tests.txt` (572 vitest and 21 node tests pass).
+- **Files:** `video/` sources (compositions, scripts and tests, `script.json`, `captions.en.srt`, documents, `capture/`, `audits/`, `assets/run-data.js`, `assets/audio-manifest.json`); `backend/docs/evidence/case-b26a88a4153a*.json` and `case-59ecb1ac8fc3*.json`; `backend/docs/DEMO.md`, `HACKATHON.md`, this log. Footage, stills, voice, effects, copied app assets and renders are gitignored.
+- **Not done / open:** the YouTube upload and link (owner step, pending); the muted viewing by someone who has not seen the app; the 360 px readability of app footage; nothing pushed. No frontend file was changed.
