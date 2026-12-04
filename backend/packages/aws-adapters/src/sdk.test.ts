@@ -173,6 +173,48 @@ describe('reader over real SDK clients', () => {
   });
 });
 
+describe('reader over real SDK clients: restore verification read (2.1 to 2.4)', () => {
+  const ownItem = {
+    pk: { S: `CASE#${CASE_A}` }, sk: { S: 'SUBJECT#CUS-0713' }, caseId: { S: CASE_A }, subjectId: { S: 'CUS-0713' },
+    name: { S: 'Evelyn Marlow' }, recordTag: { S: SEED.recordTag }, synthetic: { BOOL: true }, expiresAt: { N: '1793448000' },
+  };
+  const restoredFrom = { M: { snapshotId: { S: 'SNP-0042' }, versionId: { S: SEED.snapshotVersionId }, commandId: { S: 'cmd-restore-1' } } };
+
+  it('sends one consistent GetItem for the case key, signed by the verifier role, and reads this import as PRESENT', async () => {
+    const { reader: r, requests } = reader((req) => (req.service === 'sts' ? stsOk() : dynamoJson(200, { Item: { ...ownItem, restoredFrom } })));
+    expect(await r.readImport(CASE_A, SEED, 'cmd-restore-1')).toEqual({ state: 'PRESENT' });
+    expect(requests.map((q) => q.service)).toEqual(['sts', 'dynamodb']);
+    const get = requests[1]!;
+    expect(get.headers.authorization).toContain('Credential=ASIAVERIFIERFAKE1/');
+    expect(get.headers['x-amz-security-token']).toBe('verifier-session-token-1');
+    expect(get.headers['x-amz-target']).toBe('DynamoDB_20120810.GetItem');
+    expect(JSON.parse(get.body)).toEqual({
+      TableName: ENV.CUSTOMERS_TABLE,
+      Key: { pk: { S: `CASE#${CASE_A}` }, sk: { S: 'SUBJECT#CUS-0713' } },
+      ConsistentRead: true,
+    });
+  });
+
+  it('reads a matching record that this import did not write as FOREIGN', async () => {
+    const { reader: r } = reader((req) => (req.service === 'sts' ? stsOk() : dynamoJson(200, { Item: ownItem })));
+    expect(await r.readImport(CASE_A, SEED, 'cmd-restore-1')).toEqual({ state: 'FOREIGN', errorCode: 'IMPORT_REF_MISSING' });
+    const other = reader((req) => (req.service === 'sts' ? stsOk() : dynamoJson(200, { Item: { ...ownItem, restoredFrom } })));
+    expect(await other.reader.readImport(CASE_A, SEED, 'cmd-restore-2')).toEqual({ state: 'FOREIGN', errorCode: 'IMPORT_REF_MISMATCH' });
+  });
+});
+
+describe('reader over real SDK clients: snapshot rows (2.5, 2.6)', () => {
+  it.each([
+    ['an unreadable row', [{ name: 'Evelyn Marlow', recordTag: SEED.recordTag }], 'SNAPSHOT_ROW_INVALID'],
+    ['an ambiguous row', [{ subjectId: 'CUS-0999', name: 'Evelyn Marlow', recordTag: 'zzzzzzzz' }], 'SNAPSHOT_ROW_AMBIGUOUS'],
+  ])('the backup read is UNKNOWN with the short code for %s', async (_name, records, code) => {
+    const body = JSON.stringify({ snapshotId: 'SNP-0042', caseId: CASE_A, synthetic: true, records });
+    const { reader: r } = reader((req) =>
+      req.service === 'sts' ? stsOk() : { statusCode: 200, headers: { 'content-type': 'application/json', 'x-amz-version-id': 'v-snapshot-1' }, body });
+    expect(await r.read(CASE_A, 'backup', SEED)).toEqual({ state: 'UNKNOWN', errorCode: code });
+  });
+});
+
 describe('writer over real SDK clients', () => {
   const writer = (respond: (req: SeenRequest) => FakeResponse) => {
     const http = fakeHttp(respond);
@@ -449,10 +491,10 @@ describe('replica over real SDK clients (spec 06 task 6)', () => {
 });
 
 describe('createAwsCaseStores', () => {
-  it('builds a reader with only read and a writer with no read, from separate clients', () => {
+  it('builds a reader with only read and readImport and a writer with no read, from separate clients', () => {
     const { requestHandler } = fakeHttp(() => ({ statusCode: 500 }));
     const stores = createAwsCaseStores(ENV, { region: 'us-east-1', requestHandler, credentials: WRITER_CREDENTIALS });
-    expect(Object.keys(stores.reader)).toEqual(['read']);
+    expect(Object.keys(stores.reader)).toEqual(['read', 'readImport']);
     expect(Object.keys(stores.writer).sort()).toEqual(['importBackupToPrimary', 'remove', 'seed']);
   });
 

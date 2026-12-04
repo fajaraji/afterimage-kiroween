@@ -170,6 +170,49 @@ describe('importBackupToPrimary (CMD-7)', () => {
   });
 });
 
+/**
+ * Bug condition exploration (restore-verification-integrity-fix task 1, #33, requirement 2.8).
+ * EXPECTED TO FAIL ON UNFIXED CODE: with one valid own row plus `{ name: 'Evelyn Marlow' }` (no subjectId)
+ * the unfixed `readSnapshot` skips the malformed row, so `importBackupToPrimary` returns true and sends PutItem.
+ */
+describe('importBackupToPrimary with an unreadable snapshot row (#33)', () => {
+  it('returns false and sends no PutItem on the customers table', async () => {
+    const { aws, writer } = setup();
+    const seed = await writer.seed(CASE_A);
+    await writer.remove(CASE_A, 'primary', seed);
+    const key = `${CONFIG.bucketName}/${snapshotKey(CASE_A)}`;
+    const body = JSON.stringify({
+      snapshotId: 'SNP-0042', caseId: CASE_A, synthetic: true,
+      records: [{ subjectId: 'CUS-0713', name: 'Evelyn Marlow', recordTag: seed.recordTag }, { name: 'Evelyn Marlow' }],
+    });
+    aws.versions.set(key, aws.versionsOf(CONFIG.bucketName, snapshotKey(CASE_A)).map((v) => (v.versionId === seed.snapshotVersionId ? { ...v, body } : v)));
+    aws.calls.length = 0;
+    expect(await writer.importBackupToPrimary(CASE_A, seed, 'restore-1')).toBe(false);
+    expect(aws.calls.filter((c) => c.op === 'putItem' && c.input.TableName === CONFIG.customersTable)).toEqual([]);
+    expect(aws.item(CONFIG.customersTable, customerKey(CASE_A))).toBeUndefined();
+  });
+});
+
+describe('importBackupToPrimary: invalid or ambiguous rows (2.8)', () => {
+  it.each([
+    ['a non-object row', (tag: string) => [{ subjectId: 'CUS-0713', name: 'Evelyn Marlow', recordTag: tag }, 42]],
+    ['an extra key', (tag: string) => [{ subjectId: 'CUS-0713', name: 'Evelyn Marlow', recordTag: tag, x: 1 }]],
+    ['another subject with the same name', (tag: string) => [{ subjectId: 'CUS-0713', name: 'Evelyn Marlow', recordTag: tag }, { subjectId: 'CUS-0999', name: ' EVELYN  marlow', recordTag: 'zzzzzzzz' }]],
+    ['another subject with the same record tag', (tag: string) => [{ subjectId: 'CUS-0713', name: 'Evelyn Marlow', recordTag: tag }, { subjectId: 'CUS-0999', name: 'Other Person', recordTag: tag }]],
+  ])('sends no PutItem for %s', async (_name, rows) => {
+    const { aws, writer } = setup();
+    const seed = await writer.seed(CASE_A);
+    await writer.remove(CASE_A, 'primary', seed);
+    const key = `${CONFIG.bucketName}/${snapshotKey(CASE_A)}`;
+    const body = JSON.stringify({ snapshotId: 'SNP-0042', caseId: CASE_A, synthetic: true, records: rows(seed.recordTag) });
+    aws.versions.set(key, aws.versionsOf(CONFIG.bucketName, snapshotKey(CASE_A)).map((v) => (v.versionId === seed.snapshotVersionId ? { ...v, body } : v)));
+    aws.calls.length = 0;
+    expect(await writer.importBackupToPrimary(CASE_A, seed, 'restore-1')).toBe(false);
+    expect(aws.calls.map((c) => c.op)).toEqual(['getObjectVersion']);
+    expect(aws.item(CONFIG.customersTable, customerKey(CASE_A))).toBeUndefined();
+  });
+});
+
 describe('input checks happen before any client call', () => {
   it.each([
     ['seed with a traversal ID', (w: ReturnType<typeof setup>['writer']) => w.seed('../../../../etc/passwd')],

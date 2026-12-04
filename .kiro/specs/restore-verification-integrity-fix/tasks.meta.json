@@ -1,0 +1,228 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write bug condition exploration test for unreadable or ambiguous snapshot rows (#33)": [
+      {
+        "executionId": "0c63db5b-965d-44e5-aa10-20207cf86667",
+        "chatSessionId": "sess_7119c280-e6f0-48e9-94d1-32303c48ed70",
+        "timestamp": 1796405468169
+      },
+      {
+        "executionId": "0c63db5b-965d-44e5-aa10-20207cf86667",
+        "chatSessionId": "sess_7119c280-e6f0-48e9-94d1-32303c48ed70",
+        "timestamp": 1796405570608
+      }
+    ],
+    "2. Write bug condition exploration test for a confirming read that accepts another operation's item (#32)": [
+      {
+        "executionId": "1471c385-942b-4531-b06d-34634e9cf8b1",
+        "chatSessionId": "sess_ccba25ff-87cf-4e15-9233-75321d52d88f",
+        "timestamp": 1796405731255
+      },
+      {
+        "executionId": "1471c385-942b-4531-b06d-34634e9cf8b1",
+        "chatSessionId": "sess_ccba25ff-87cf-4e15-9233-75321d52d88f",
+        "timestamp": 1796405838078
+      }
+    ],
+    "3. Write bug condition exploration test for an empty read after a successful import (D4)": [
+      {
+        "executionId": "b298831d-43c2-44c5-a10b-7f748908db82",
+        "chatSessionId": "sess_b10e5a8f-df82-4e2f-8c52-ccbf5546f6f0",
+        "timestamp": 1796406071065
+      },
+      {
+        "executionId": "b298831d-43c2-44c5-a10b-7f748908db82",
+        "chatSessionId": "sess_b10e5a8f-df82-4e2f-8c52-ccbf5546f6f0",
+        "timestamp": 1796406153653
+      }
+    ],
+    "4. Write bug condition exploration test for an interrupted `written` checkpoint (#35)": [
+      {
+        "executionId": "8c872a79-d064-4ca8-a41b-8b3efa0e0122",
+        "chatSessionId": "sess_bc965ec1-da64-44fa-8c21-170d99bbfca2",
+        "timestamp": 1796406371556
+      },
+      {
+        "executionId": "8c872a79-d064-4ca8-a41b-8b3efa0e0122",
+        "chatSessionId": "sess_bc965ec1-da64-44fa-8c21-170d99bbfca2",
+        "timestamp": 1796406426749
+      }
+    ],
+    "5. Write bug condition exploration test for analytics after a recorded import (#36)": [
+      {
+        "executionId": "c1f9f2c7-965f-4db0-b2dc-4a37ea953228",
+        "chatSessionId": "sess_d94fa3c2-4045-4952-81e4-4a960691dad6",
+        "timestamp": 1796406473328
+      },
+      {
+        "executionId": "c1f9f2c7-965f-4db0-b2dc-4a37ea953228",
+        "chatSessionId": "sess_d94fa3c2-4045-4952-81e4-4a960691dad6",
+        "timestamp": 1796406568949
+      }
+    ],
+    "6. Write preservation property tests for restore, scan and refusal flows (BEFORE implementing fix)": [
+      {
+        "executionId": "86d1e136-30cc-4872-91d4-86c685c0e984",
+        "chatSessionId": "sess_b64abe90-a4d2-452b-8e33-92a5c9308424",
+        "timestamp": 1796406616913
+      },
+      {
+        "executionId": "86d1e136-30cc-4872-91d4-86c685c0e984",
+        "chatSessionId": "sess_b64abe90-a4d2-452b-8e33-92a5c9308424",
+        "timestamp": 1796406784468
+      }
+    ],
+    "7. Write preservation property tests for store reads (BEFORE implementing fix)": [
+      {
+        "executionId": "d8815760-63b8-47f3-9860-a228a78df647",
+        "chatSessionId": "sess_763911ec-9baa-4bbd-b673-e56fe1eccec4",
+        "timestamp": 1796406975577
+      },
+      {
+        "executionId": "d8815760-63b8-47f3-9860-a228a78df647",
+        "chatSessionId": "sess_763911ec-9baa-4bbd-b673-e56fe1eccec4",
+        "timestamp": 1796407056249
+      }
+    ],
+    "8.1 Validate rows in `readSnapshot` and `recognizeSnapshot`": [
+      {
+        "executionId": "3c41a641-2920-4833-afd4-eb89af89198e",
+        "chatSessionId": "sess_49a574ef-ece3-4401-9401-0afefa999120",
+        "timestamp": 1796407125746
+      },
+      {
+        "executionId": "3c41a641-2920-4833-afd4-eb89af89198e",
+        "chatSessionId": "sess_49a574ef-ece3-4401-9401-0afefa999120",
+        "timestamp": 1796407329782
+      }
+    ],
+    "8.2 Pass the record tag from the reader and the writer": [
+      {
+        "executionId": "4774bce3-4967-4cc3-aff8-2e81a5a03460",
+        "chatSessionId": "sess_d4385e18-4da1-4f1e-a244-ac92182abb3b",
+        "timestamp": 1796407449915
+      },
+      {
+        "executionId": "4774bce3-4967-4cc3-aff8-2e81a5a03460",
+        "chatSessionId": "sess_d4385e18-4da1-4f1e-a244-ac92182abb3b",
+        "timestamp": 1796407506603
+      }
+    ],
+    "8.3 Add unit and enumeration tests for snapshot rows": [
+      {
+        "executionId": "40ba11f7-e73e-47bf-bc21-93682fe176e8",
+        "chatSessionId": "sess_8a70894a-372b-431b-a722-9b20c55b53f9",
+        "timestamp": 1796407577496
+      },
+      {
+        "executionId": "40ba11f7-e73e-47bf-bc21-93682fe176e8",
+        "chatSessionId": "sess_8a70894a-372b-431b-a722-9b20c55b53f9",
+        "timestamp": 1796407690227
+      }
+    ],
+    "8.4 Verify bug condition exploration test for #33 now passes": [
+      {
+        "executionId": "d6326b5f-0bb8-419b-b3ad-f9ab495a8b72",
+        "chatSessionId": "sess_d1fc3afa-c065-4e27-b86c-e3677d9ebf45",
+        "timestamp": 1796407795490
+      },
+      {
+        "executionId": "d6326b5f-0bb8-419b-b3ad-f9ab495a8b72",
+        "chatSessionId": "sess_d1fc3afa-c065-4e27-b86c-e3677d9ebf45",
+        "timestamp": 1796407874131
+      }
+    ],
+    "8.5 Verify preservation tests still pass": [
+      {
+        "executionId": "a35f2b48-410c-42e5-bbda-67ebe54c32ff",
+        "chatSessionId": "sess_e7ffd8ab-4c9b-451e-b1c9-16ea324aa630",
+        "timestamp": 1796407908140
+      },
+      {
+        "executionId": "a35f2b48-410c-42e5-bbda-67ebe54c32ff",
+        "chatSessionId": "sess_e7ffd8ab-4c9b-451e-b1c9-16ea324aa630",
+        "timestamp": 1796408109227
+      }
+    ],
+    "8. Fix #33: validate every snapshot row before classifying the backup": [
+      {
+        "executionId": "a35f2b48-410c-42e5-bbda-67ebe54c32ff",
+        "chatSessionId": "sess_e7ffd8ab-4c9b-451e-b1c9-16ea324aa630",
+        "timestamp": 1796408109314
+      }
+    ],
+    "9.1 Add `ImportRead` and `StoreReader.readImport` to the contracts": [
+      {
+        "executionId": "c910d1db-4757-4853-bf9d-a3cfdec03ebb",
+        "chatSessionId": "sess_0822d174-6e9d-41a1-9efd-03986cce171f",
+        "timestamp": 1796408956320
+      },
+      {
+        "executionId": "c910d1db-4757-4853-bf9d-a3cfdec03ebb",
+        "chatSessionId": "sess_0822d174-6e9d-41a1-9efd-03986cce171f",
+        "timestamp": 1796409021483
+      }
+    ],
+    "9.2 Implement `recognizeImportedItem` and `readImport` in the AWS adapters": [
+      {
+        "executionId": "9d3ea382-0279-42c1-97ad-e3fe4b43c690",
+        "chatSessionId": "sess_f3b1f3c5-2e60-4441-8487-3b9062a2e82a",
+        "timestamp": 1796409392767
+      },
+      {
+        "executionId": "9d3ea382-0279-42c1-97ad-e3fe4b43c690",
+        "chatSessionId": "sess_f3b1f3c5-2e60-4441-8487-3b9062a2e82a",
+        "timestamp": 1796409502649
+      }
+    ],
+    "9.3 Track import provenance in the in-memory fake": [
+      {
+        "executionId": "0ce98b4e-f5f6-478e-8f3a-8d94084f7dc6",
+        "chatSessionId": "sess_6d1542a0-1c80-4d3f-90f5-b022c08fdb0c",
+        "timestamp": 1796409532526
+      },
+      {
+        "executionId": "0ce98b4e-f5f6-478e-8f3a-8d94084f7dc6",
+        "chatSessionId": "sess_6d1542a0-1c80-4d3f-90f5-b022c08fdb0c",
+        "timestamp": 1796409588753
+      }
+    ],
+    "9.4 Add `Verifier.observeImport`": [
+      {
+        "executionId": "18041600-eaa1-44c4-b0a5-5f9bc377f439",
+        "chatSessionId": "sess_8650696d-eaec-4f79-92cb-c0af7115bd06",
+        "timestamp": 1796409630082
+      },
+      {
+        "executionId": "18041600-eaa1-44c4-b0a5-5f9bc377f439",
+        "chatSessionId": "sess_8650696d-eaec-4f79-92cb-c0af7115bd06",
+        "timestamp": 1796409809118
+      }
+    ],
+    "9.5 Use the restore read for the confirming read in `CaseService`": [
+      {
+        "executionId": "94a55904-0274-4f4b-8ab0-952163195a69",
+        "chatSessionId": "sess_86df3022-a4e2-4255-9817-29d21b4f4c51",
+        "timestamp": 1796409929439
+      },
+      {
+        "executionId": "94a55904-0274-4f4b-8ab0-952163195a69",
+        "chatSessionId": "sess_86df3022-a4e2-4255-9817-29d21b4f4c51",
+        "timestamp": 1796410016295
+      }
+    ],
+    "14. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a25b718c-2fdd-420a-a658-067a422d5ce8",
+        "chatSessionId": "sess_90e0509e-a1d1-439f-9230-38bf573a27c4",
+        "timestamp": 1796413816830
+      },
+      {
+        "executionId": "a25b718c-2fdd-420a-a658-067a422d5ce8",
+        "chatSessionId": "sess_90e0509e-a1d1-439f-9230-38bf573a27c4",
+        "timestamp": 1796413976031
+      }
+    ]
+  }
+}

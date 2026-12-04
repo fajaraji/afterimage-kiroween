@@ -1,9 +1,12 @@
 # Tasks — 03 Verification
 - [x] 1. Add a `Verifier` over read-only adapters and make every finding go through it. (VERIFY-1,7)
-- [ ] 2. Test that failed, denied and timed-out reads give `unreachable`, never `clear`. (VERIFY-2,6)
-  - Done: a thrown error, a denied read and a client-reported time-out give `UNKNOWN` with a short code and no raw error text. Open: a read that hangs; reads are synchronous until the AWS adapters, which must add a deadline.
-- [ ] 3. Use `ConsistentRead` for primary reads and test the request flag. (VERIFY-3)
-- [ ] 4. Add S3 version handling and a test with a delete marker over a retained version. (VERIFY-4)
-- [ ] 5. Add English event detail templates and a test that no ARN, account ID or raw error text appears. (VERIFY-5,6)
-- [ ] 6. Add the three separate negative tests: wrong source, import without confirmation, duplicate command. (VERIFY-1, CMD-4,9)
-  - Done: import without confirmation (failed read, and an import that wrote nothing) and duplicate command. Open: wrong source.
+- [x] 2. Test that failed, denied and timed-out reads give `unreachable`, never `clear`. (VERIFY-2,6)
+  - Done: a thrown error, a denied read and a client-reported time-out give `UNKNOWN` with a short code and no raw error text (`apps/api/src/verifier.test.ts`). A read that hangs gives `READ_TIMEOUT` and aborts the request signal (`packages/aws-adapters/src/reader.test.ts`, `withDeadline` in `errors.ts`). Audited 2026-12-04.
+- [x] 3. Use `ConsistentRead` for primary reads and test the request flag. (VERIFY-3)
+  - `reader.test.ts` ("uses GetItem with ConsistentRead on the base table") and `sdk.test.ts` (real SDK request). Audited 2026-12-04.
+- [x] 4. Add S3 version handling and a test with a delete marker over a retained version. (VERIFY-4)
+  - `reader.test.ts`: a delete marker over the export gives `DELETE_MARKER`, never ABSENT; the backup read by recorded `VersionId` still finds the version under a delete marker. Audited 2026-12-04.
+- [x] 5. Add English event detail templates and a test that no ARN, account ID or raw error text appears. (VERIFY-5,6)
+  - Event texts are asserted in `restore-evidence.test.ts`; the no-leak check is `apps/lambdas/src/no-leak.test.ts` (spec 05 task 2). Audited 2026-12-04.
+- [x] 6. Add the three separate negative tests: wrong source, import without confirmation, duplicate command. (VERIFY-1, CMD-4,9)
+  - Done: import without confirmation (failed read, and an import that wrote nothing) and duplicate command. Open: wrong source (the verifying read does not check the import reference; fixed by `restore-verification-integrity-fix`, issue #32). Audited 2026-12-04.

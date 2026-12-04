@@ -19,7 +19,7 @@
     "export:evidence": "node scripts/export-evidence.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && npm run test:scripts",
-    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "test:scripts": "node --experimental-strip-types --test \"scripts/*.test.mjs\"",
     "build": "npm run build --workspaces --if-present"
   },
   "allowScripts": {

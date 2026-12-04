@@ -3,7 +3,7 @@
  * for this case's subject with this case's record tag; a record with another identity or tag is not
  * evidence either way and becomes UNKNOWN `RECORD_MISMATCH`.
  */
-import type { SeedRecord } from '@afterimage/contracts';
+import type { ImportRead, SeedRecord } from '@afterimage/contracts';
 import { AdapterInputError } from './errors.js';
 import { SNAPSHOT_ID, SUBJECT, customerKey } from './keys.js';
 
@@ -96,6 +96,35 @@ export function recognizeItem(item: unknown, caseId: string, recordTag: string):
   return sameSubject && item.recordTag === recordTag ? 'present' : 'mismatch';
 }
 
+/** True if the primary item names exactly this import: the snapshot, its version and the importing command. */
+export function namesImport(item: unknown, expected: { snapshotVersionId: string; commandId: string }): boolean {
+  if (!isObject(item) || !isObject(item.restoredFrom)) return false;
+  const from = item.restoredFrom;
+  return from.snapshotId === SNAPSHOT_ID && from.versionId === expected.snapshotVersionId && from.commandId === expected.commandId;
+}
+
+/**
+ * Classifies the primary item read after a restore. PRESENT only when the item is this case's record
+ * and its `restoredFrom` names this snapshot, its version and this command. A matching record without
+ * that reference (or with another one) is FOREIGN: something other than this import wrote it.
+ */
+export function recognizeImportedItem(item: unknown, caseId: string, seed: SeedRecord, commandId: string): ImportRead {
+  if (item === undefined) return { state: 'ABSENT' };
+  if (!isObject(item)) return { state: 'UNKNOWN', errorCode: 'READ_INVALID' };
+  if (recognizeItem(item, caseId, seed.recordTag) !== 'present') return { state: 'FOREIGN', errorCode: 'RECORD_MISMATCH' };
+  if (item.restoredFrom === undefined) return { state: 'FOREIGN', errorCode: 'IMPORT_REF_MISSING' };
+  const from = item.restoredFrom;
+  if (
+    !isObject(from) ||
+    from.snapshotId !== SNAPSHOT_ID ||
+    from.versionId !== seed.snapshotVersionId ||
+    from.commandId !== commandId
+  ) {
+    return { state: 'FOREIGN', errorCode: 'IMPORT_REF_MISMATCH' };
+  }
+  return { state: 'PRESENT' };
+}
+
 // ---- export object (CSV) ----
 
 const EXPORT_HEADER = 'case_id,customer_id,name,record_tag';
@@ -134,28 +163,75 @@ export function snapshotJson(caseId: string, recordTag: string): string {
   return JSON.stringify({ snapshotId: SNAPSHOT_ID, caseId, synthetic: true, records: [record] });
 }
 
-export type SnapshotRead = { kind: 'absent' | 'invalid' | 'mismatch' } | { kind: 'record'; record: SnapshotRecord };
+export type SnapshotInvalidCode = 'READ_INVALID' | 'SNAPSHOT_ROW_INVALID' | 'SNAPSHOT_ROW_AMBIGUOUS';
 
-/** Parses a snapshot and returns the subject's record from it, if any. */
-export function readSnapshot(body: string, caseId: string): SnapshotRead {
-  if (body.length > MAX_OBJECT_CHARS) return { kind: 'invalid' };
+export type SnapshotRead =
+  | { kind: 'absent' | 'mismatch' }
+  | { kind: 'invalid'; code: SnapshotInvalidCode }
+  | { kind: 'record'; record: SnapshotRecord };
+
+/** Row shape rules. Module-internal except for tests. */
+export const SUBJECT_ID = /^[A-Z]{3}-[0-9]{4}$/;
+export const MAX_NAME_CHARS = 128;
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
+const ROW_KEYS = ['name', 'recordTag', 'subjectId'].join(',');
+
+/** NFKC, trim, collapse whitespace to one space, lowercase. */
+export function normalizeName(name: string): string {
+  return name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> => {
+  if (!isObject(v)) return false;
+  const proto = Object.getPrototypeOf(v);
+  return proto === Object.prototype || proto === null;
+};
+
+function rowInvalid(row: unknown): boolean {
+  if (!isPlainObject(row) || Object.keys(row).sort().join(',') !== ROW_KEYS) return true;
+  const { subjectId, name, recordTag } = row;
+  return (
+    typeof subjectId !== 'string' || !SUBJECT_ID.test(subjectId) ||
+    typeof name !== 'string' || name.length < 1 || name.length > MAX_NAME_CHARS || CONTROL_CHARS.test(name) ||
+    typeof recordTag !== 'string' || !RECORD_TAG.test(recordTag)
+  );
+}
+
+/** Call only on rows that passed `rowInvalid`. */
+function rowAmbiguous(row: Record<string, unknown>, recordTag: string): boolean {
+  return (
+    row.subjectId !== SUBJECT.id &&
+    (normalizeName(row.name as string) === normalizeName(SUBJECT.name) || row.recordTag === recordTag)
+  );
+}
+
+/** Parses a snapshot and returns the subject's record from it, if any. First failing check wins. */
+export function readSnapshot(body: string, caseId: string, recordTag: string): SnapshotRead {
+  if (body.length > MAX_OBJECT_CHARS) return { kind: 'invalid', code: 'READ_INVALID' };
   let doc: unknown;
   try {
     doc = JSON.parse(body);
   } catch {
-    return { kind: 'invalid' };
+    return { kind: 'invalid', code: 'READ_INVALID' };
   }
-  if (!isObject(doc) || !Array.isArray(doc.records)) return { kind: 'invalid' };
+  if (!isObject(doc) || !Array.isArray(doc.records)) return { kind: 'invalid', code: 'READ_INVALID' };
   if (doc.snapshotId !== SNAPSHOT_ID || doc.caseId !== caseId) return { kind: 'mismatch' };
-  const own = doc.records.filter((r): r is Record<string, unknown> => isObject(r) && r.subjectId === SUBJECT.id);
-  if (own.length === 0) return { kind: 'absent' };
+  const rows: unknown[] = doc.records;
+  if (rows.some(rowInvalid)) return { kind: 'invalid', code: 'SNAPSHOT_ROW_INVALID' };
+  const valid = rows as Record<string, unknown>[];
+  if (valid.some((r) => rowAmbiguous(r, recordTag))) return { kind: 'invalid', code: 'SNAPSHOT_ROW_AMBIGUOUS' };
+  const own = valid.filter((r) => r.subjectId === SUBJECT.id);
+  if (own.length > 1) return { kind: 'invalid', code: 'READ_INVALID' };
   const [r] = own;
-  if (own.length > 1 || typeof r!.name !== 'string' || !isRecordTag(r!.recordTag)) return { kind: 'invalid' };
-  return { kind: 'record', record: { subjectId: SUBJECT.id, name: r!.name, recordTag: r!.recordTag } };
+  if (!r) return { kind: 'absent' };
+  return { kind: 'record', record: { subjectId: SUBJECT.id, name: r.name as string, recordTag: r.recordTag as string } };
 }
 
-export function recognizeSnapshot(body: string, caseId: string, recordTag: string): Recognized {
-  const s = readSnapshot(body, caseId);
+export type RecognizedSnapshot = 'present' | 'absent' | 'mismatch' | { invalid: SnapshotInvalidCode };
+
+export function recognizeSnapshot(body: string, caseId: string, recordTag: string): RecognizedSnapshot {
+  const s = readSnapshot(body, caseId, recordTag);
+  if (s.kind === 'invalid') return { invalid: s.code };
   if (s.kind !== 'record') return s.kind;
   return s.record.recordTag === recordTag ? 'present' : 'mismatch';
 }

@@ -56,6 +56,7 @@ Backend paths are relative to `backend/`; Kiro files live in the repository root
 - `docs/DECISIONS/0008-no-cookies-reset-on-reload.md`
 - `docs/DEMO.md`
 - `docs/ENVIRONMENT.md`
+- `docs/EXECUTION-ORDER.md`
 - `docs/evidence/case-59ecb1ac8fc3.json`
 - `docs/evidence/case-59ecb1ac8fc3-aws-reads.json`
 - `docs/evidence/case-59ecb1ac8fc3-postcheck.json`

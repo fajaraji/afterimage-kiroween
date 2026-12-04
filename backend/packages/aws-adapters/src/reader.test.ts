@@ -87,6 +87,22 @@ describe('primary and analytics reads (VERIFY-3)', () => {
     expect(await reader.read(CASE_A, 'primary', seed)).toEqual(unknown('RECORD_MISMATCH'));
   });
 
+  it('with an expected import, reads PRESENT only when restoredFrom names that snapshot version and command (CMD-8)', async () => {
+    const { writer, reader, seed } = await setup();
+    await writer.remove(CASE_A, 'primary', seed);
+    expect(await writer.importBackupToPrimary(CASE_A, seed, 'restore-1')).toBe(true);
+    const expected = { snapshotVersionId: seed.snapshotVersionId, commandId: 'restore-1' };
+    expect(await reader.read(CASE_A, 'primary', seed, expected)).toEqual(PRESENT);
+    expect(await reader.read(CASE_A, 'primary', seed, { ...expected, commandId: 'restore-2' })).toEqual(unknown('IMPORT_MISMATCH'));
+    expect(await reader.read(CASE_A, 'primary', seed, { ...expected, snapshotVersionId: 'v-other' })).toEqual(unknown('IMPORT_MISMATCH'));
+  });
+
+  it('with an expected import, a matching record that names no import is not a match (CMD-8)', async () => {
+    const { reader, seed } = await setup();
+    // The seeded record is complete and matches identity and tag, but it was not imported by this restore.
+    expect(await reader.read(CASE_A, 'primary', seed, { snapshotVersionId: seed.snapshotVersionId, commandId: 'restore-1' })).toEqual(unknown('IMPORT_MISMATCH'));
+  });
+
   it('keeps two cases apart', async () => {
     const { aws, writer, reader, seed } = await setup();
     const b = await writer.seed(CASE_B);
@@ -167,6 +183,20 @@ describe('backup read: the VersionId recorded at seed (VERIFY-4)', () => {
     expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown('VERSION_MISMATCH'));
     aws.faults.set('getObject', answer('{"snapshotId":', seed.snapshotVersionId));
     expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown('READ_INVALID'));
+  });
+});
+
+describe('backup read: snapshot rows (2.5, 2.6)', () => {
+  it.each([
+    ['an unreadable row', (tag: string) => [{ name: 'Evelyn Marlow', recordTag: tag }], 'SNAPSHOT_ROW_INVALID'],
+    ['a non-object row beside the own row', (tag: string) => [{ subjectId: 'CUS-0713', name: 'Evelyn Marlow', recordTag: tag }, 42], 'SNAPSHOT_ROW_INVALID'],
+    ['another subject with this name', () => [{ subjectId: 'CUS-0999', name: ' evelyn  MARLOW ', recordTag: 'zzzzzzzz' }], 'SNAPSHOT_ROW_AMBIGUOUS'],
+    ['another subject with this record tag', (tag: string) => [{ subjectId: 'CUS-0999', name: 'Other Person', recordTag: tag }], 'SNAPSHOT_ROW_AMBIGUOUS'],
+  ])('returns UNKNOWN for %s', async (_name, rows, code) => {
+    const { aws, reader, seed } = await setup();
+    const body = JSON.stringify({ snapshotId: 'SNP-0042', caseId: CASE_A, synthetic: true, records: rows(seed.recordTag) });
+    aws.faults.set('getObject', async () => ({ kind: 'object', body, versionId: seed.snapshotVersionId }));
+    expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown(code));
   });
 });
 
@@ -266,10 +296,10 @@ describe('input and separation (VERIFY-7, AWS-6)', () => {
     expect(aws.calls).toEqual([]);
   });
 
-  it('exposes only read, holds only read ports, and cannot be changed', () => {
+  it('exposes only read and readImport, holds only read ports, and cannot be changed', () => {
     const aws = new FakeAws();
     const reader = createStoreReader({ dynamo: aws.dynamoRead(), s3: aws.s3Read() }, CONFIG);
-    expect(Object.keys(reader)).toEqual(['read']);
+    expect(Object.keys(reader)).toEqual(['read', 'readImport']);
     expect(Object.isFrozen(reader)).toBe(true);
     expect(Object.keys(aws.dynamoRead())).toEqual(['getItem']);
     expect(Object.keys(aws.s3Read())).toEqual(['getObject']);
@@ -281,5 +311,168 @@ describe('input and separation (VERIFY-7, AWS-6)', () => {
     expect(() => createStoreReader(ports, { ...CONFIG, analyticsTable: CONFIG.customersTable })).toThrow('TABLES_NOT_INDEPENDENT');
     expect(() => createStoreReader(ports, { ...CONFIG, bucketName: 'arn:aws:s3:::x' })).toThrow('INVALID_BUCKET_NAME');
     expect(() => createStoreReader(ports, CONFIG, { timeoutMs: 0 })).toThrow('INVALID_READ_TIMEOUT');
+  });
+});
+
+/**
+ * Spec restore-verification-integrity-fix task 2 (#32), adapter level. BUG CONDITION EXPLORATION:
+ * EXPECTED TO FAIL on unfixed code. `StoreReader.readImport` does not exist yet, so every case below
+ * throws "readImport is not a function" instead of answering FOREIGN. Counterexamples (primary item has this
+ * case's key, case, subject and tag, but is not this import's): no `restoredFrom`; `restoredFrom.versionId`
+ * 'v-other'; `restoredFrom.commandId` 'restore-other'. Today's `read` reports PRESENT for all three.
+ */
+describe('restore read rejects another operation\'s item (#32)', () => {
+  const cases: Array<[string, (item: Record<string, unknown>) => Record<string, unknown>]> = [
+    ['no restoredFrom', ({ restoredFrom: _drop, ...rest }) => rest],
+    ['another versionId', (item) => ({ ...item, restoredFrom: { ...(item.restoredFrom as object), versionId: 'v-other' } })],
+    ['commandId restore-other', (item) => ({ ...item, restoredFrom: { ...(item.restoredFrom as object), commandId: 'restore-other' } })],
+  ];
+
+  it.each(cases)('does not answer PRESENT for an item with %s', async (_name, change) => {
+    const { aws, writer, reader, seed } = await setup();
+    await writer.remove(CASE_A, 'primary', seed);
+    expect(await writer.importBackupToPrimary(CASE_A, seed, 'restore-1')).toBe(true);
+    const imported = aws.item(CONFIG.customersTable, customerKey(CASE_A))!;
+    aws.setItem(CONFIG.customersTable, change(imported as Record<string, unknown>));
+    const readImport = (reader as unknown as { readImport?: (c: string, s: SeedRecord, cmd: string) => Promise<{ state: string }> }).readImport;
+    expect(typeof readImport).toBe('function');
+    const got = await readImport!.call(reader, CASE_A, seed, 'restore-1');
+    expect(got.state).not.toBe('PRESENT');
+  });
+});
+
+/**
+ * Preservation (restore-verification-integrity-fix task 7, design Property 2; requirements 3.2, 3.9 to 3.12, 3.14).
+ * Observed on UNFIXED code; expected to PASS before and after the fix.
+ */
+describe('preservation: reads outside the bug condition', () => {
+  it('primary: PRESENT with and without restoredFrom, ABSENT with no item, RECORD_MISMATCH for another identity or tag (3.2)', async () => {
+    const { aws, writer, reader, seed } = await setup();
+    expect(await reader.read(CASE_A, 'primary', seed)).toEqual(PRESENT);
+    await writer.remove(CASE_A, 'primary', seed);
+    expect(await reader.read(CASE_A, 'primary', seed)).toEqual(ABSENT);
+    expect(await writer.importBackupToPrimary(CASE_A, seed, 'restore-1')).toBe(true);
+    expect(aws.item(CONFIG.customersTable, customerKey(CASE_A))).toHaveProperty('restoredFrom');
+    expect(await reader.read(CASE_A, 'primary', seed)).toEqual(PRESENT);
+    const item = aws.item(CONFIG.customersTable, customerKey(CASE_A))!;
+    for (const other of [
+      { ...item, subjectId: 'CUS-0999' },
+      { ...item, caseId: CASE_B },
+      { ...item, recordTag: 'tag-someone-else' },
+    ]) {
+      aws.setItem(CONFIG.customersTable, other);
+      expect(await reader.read(CASE_A, 'primary', seed)).toEqual(unknown('RECORD_MISMATCH'));
+    }
+  });
+
+  it('snapshot enumeration through the backup read: one own row PRESENT, none ABSENT, several READ_INVALID (3.9 to 3.11)', async () => {
+    const { aws, reader, seed } = await setup();
+    const own = { subjectId: 'CUS-0713', name: 'Evelyn Marlow', recordTag: seed.recordTag };
+    const other = { subjectId: 'CUS-0999', name: 'Other Person', recordTag: 'other-tag-01' };
+    const kinds = [own, other];
+    const sequences: unknown[][] = [[]];
+    for (let length = 1; length <= 3; length++) {
+      for (let n = 0; n < 2 ** length; n++) sequences.push(Array.from({ length }, (_, i) => kinds[(n >> i) & 1]));
+    }
+    for (const rows of sequences) {
+      const body = JSON.stringify({ snapshotId: 'SNP-0042', caseId: CASE_A, synthetic: true, records: rows });
+      aws.faults.set('getObject', async () => ({ kind: 'object', body, versionId: seed.snapshotVersionId }));
+      const ownCount = rows.filter((r) => r === own).length;
+      const expected = ownCount === 0 ? ABSENT : ownCount === 1 ? PRESENT : unknown('READ_INVALID');
+      expect(await reader.read(CASE_A, 'backup', seed), JSON.stringify(rows)).toEqual(expected);
+    }
+  });
+
+  it('backup: NoSuchVersion and NoSuchKey are ABSENT; other version, snapshot or case, bad JSON and oversized bodies keep their codes (3.11)', async () => {
+    const { aws, reader, seed } = await setup();
+    const answer = (body: string, versionId = seed.snapshotVersionId): Fault => async () => ({ kind: 'object', body, versionId });
+    for (const code of ['NoSuchVersion', 'NoSuchKey']) {
+      aws.faults.set('getObject', async () => ({ kind: 'missing', code }));
+      expect(await reader.read(CASE_A, 'backup', seed)).toEqual(ABSENT);
+    }
+    aws.faults.set('getObject', answer(snapshotJson(CASE_A, seed.recordTag), 'v-other'));
+    expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown('VERSION_MISMATCH'));
+    aws.faults.set('getObject', answer(JSON.stringify({ snapshotId: 'SNP-9999', caseId: CASE_A, records: [] })));
+    expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown('RECORD_MISMATCH'));
+    aws.faults.set('getObject', answer(snapshotJson(CASE_B, seed.recordTag)));
+    expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown('RECORD_MISMATCH'));
+    aws.faults.set('getObject', answer('not json'));
+    expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown('READ_INVALID'));
+    aws.faults.set('getObject', answer(' '.repeat(64 * 1024 + 1)));
+    expect(await reader.read(CASE_A, 'backup', seed)).toEqual(unknown('READ_INVALID'));
+  });
+
+  it('primary and analytics send a consistent GetItem on the base table; an exact replica tombstone reads ABSENT (3.12)', async () => {
+    const { aws, reader, seed } = await setup();
+    aws.setItem(CONFIG.analyticsTable, { ...customerKey(CASE_A), replicaSeq: SEQ_KEY, replicaRemoved: true, expiresAt: 1793451600 });
+    expect(await reader.read(CASE_A, 'primary', seed)).toEqual(PRESENT);
+    expect(await reader.read(CASE_A, 'analytics', seed)).toEqual(ABSENT);
+    const gets = aws.calls.filter((c) => c.op === 'getItem').map((c) => c.input);
+    expect(gets).toEqual([
+      { TableName: CONFIG.customersTable, Key: customerKey(CASE_A), ConsistentRead: true },
+      { TableName: CONFIG.analyticsTable, Key: customerKey(CASE_A), ConsistentRead: true },
+    ]);
+  });
+
+  it('export: current version only, a delete marker is UNKNOWN, malformed rows are READ_INVALID (3.14)', async () => {
+    const { aws, reader, seed } = await setup();
+    const key = exportKey(CASE_A);
+    expect(await reader.read(CASE_A, 'export', seed)).toEqual(PRESENT);
+    for (const bad of ['case_id,customer_id,name,record_tag\nonly,three,cells', 'wrong,header\n']) {
+      aws.putVersion(CONFIG.bucketName, key, bad);
+      expect(await reader.read(CASE_A, 'export', seed), bad).toEqual(unknown('READ_INVALID'));
+    }
+    aws.putVersion(CONFIG.bucketName, key, exportCsv(CASE_A, seed.recordTag));
+    expect(await reader.read(CASE_A, 'export', seed)).toEqual(PRESENT);
+    aws.addDeleteMarker(CONFIG.bucketName, key);
+    expect(await reader.read(CASE_A, 'export', seed)).toEqual(unknown('DELETE_MARKER'));
+    for (const c of aws.calls.filter((x) => x.op === 'getObject' && x.input.Key === key)) {
+      expect(c.input).not.toHaveProperty('VersionId');
+    }
+  });
+});
+
+/** Restore verification read (restore-verification-integrity-fix task 9.7; requirements 2.1 to 2.4, 3.12). */
+describe('readImport: the restore verification read', () => {
+  it('sends exactly one GetItem with ConsistentRead on the customers table and the case key', async () => {
+    const { aws, writer, reader, seed } = await setup();
+    await writer.remove(CASE_A, 'primary', seed);
+    expect(await writer.importBackupToPrimary(CASE_A, seed, 'restore-1')).toBe(true);
+    aws.calls.length = 0;
+    expect(await reader.readImport(CASE_A, seed, 'restore-1')).toEqual(PRESENT);
+    expect(aws.calls.map((c) => [c.op, c.input])).toEqual([
+      ['getItem', { TableName: CONFIG.customersTable, Key: customerKey(CASE_A), ConsistentRead: true }],
+    ]);
+  });
+  it('reads PRESENT after a real import, ABSENT with no item and FOREIGN for the seeded item', async () => {
+    const { writer, reader, seed } = await setup();
+    expect(await reader.readImport(CASE_A, seed, 'restore-1')).toEqual({ state: 'FOREIGN', errorCode: 'IMPORT_REF_MISSING' });
+    await writer.remove(CASE_A, 'primary', seed);
+    expect(await reader.readImport(CASE_A, seed, 'restore-1')).toEqual(ABSENT);
+    expect(await writer.importBackupToPrimary(CASE_A, seed, 'restore-1')).toBe(true);
+    expect(await reader.readImport(CASE_A, seed, 'restore-1')).toEqual(PRESENT);
+    expect(await reader.readImport(CASE_A, seed, 'restore-other')).toEqual({ state: 'FOREIGN', errorCode: 'IMPORT_REF_MISMATCH' });
+  });
+  it.each([
+    ['a denied read (403)', async () => { throw sdkError('AccessDenied', 403); }, 'AccessDenied'],
+    ['throttling', async () => { throw sdkError('ThrottlingException', 400); }, 'ThrottlingException'],
+  ] as Array<[string, Fault, string]>)('is UNKNOWN for %s, never ABSENT', async (_name, fault, code) => {
+    const { aws, reader, seed } = await setup();
+    aws.faults.set('getItem', fault);
+    const got = await reader.readImport(CASE_A, seed, 'restore-1');
+    expect(got).toEqual(unknown(code));
+    expect(JSON.stringify(got)).not.toMatch(/arn:|123456789012/);
+  });
+  it('is UNKNOWN READ_TIMEOUT for a read that hangs', async () => {
+    const { aws, reader, seed } = await setup({ timeoutMs: 20 });
+    aws.faults.set('getItem', () => new Promise(() => {}));
+    expect(await reader.readImport(CASE_A, seed, 'restore-1')).toEqual(unknown('READ_TIMEOUT'));
+  });
+  it('throws INVALID_COMMAND_ID before any client call', async () => {
+    const { aws, reader, seed } = await setup();
+    for (const bad of ['', 'restore 1', 'x'.repeat(65), 'arn:aws:dynamodb:us-east-1:123456789012:table/x', 42]) {
+      await expect(reader.readImport(CASE_A, seed, bad as string)).rejects.toThrow('INVALID_COMMAND_ID');
+    }
+    expect(aws.calls).toEqual([]);
   });
 });

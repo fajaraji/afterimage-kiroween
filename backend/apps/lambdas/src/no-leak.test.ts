@@ -246,8 +246,19 @@ describe('no response or event carries an ARN, account ID or secret (spec 05 tas
     s.aws.faults.length = 0;
     const beforeRestore = asCase(await s.get(opened.id));
 
-    // The verifying read of primary after the import is denied: unverified, never returned.
+    // A denied precondition re-read (CMD-6) refuses the restore without importing.
     s.aws.faults.push((q) => (q.role === 'VerifierRole' && q.table === NAMES.customers ? 'deny' : undefined));
+    const refused = await s.send(beforeRestore.id, beforeRestore.revision, { type: 'restore' });
+    expect(refused.statusCode).toBe(422);
+    expect(codeOf(refused)).toBe('RESTORE_NOT_ALLOWED');
+    expect(asCase(await s.get(opened.id))).toEqual(beforeRestore);
+    s.aws.faults.length = 0;
+    // The verifying read of primary after the import is denied: unverified, never returned.
+    let imported = false;
+    s.aws.faults.push((q) => {
+      if (q.role === 'CommandsRole' && q.action === 'dynamodb:PutItem' && q.table === NAMES.customers) imported = true;
+      return imported && q.role === 'VerifierRole' && q.table === NAMES.customers ? 'deny' : undefined;
+    });
     const restored = await s.ok(beforeRestore, { type: 'restore' });
     expect(restored.stores.find((x) => x.id === 'primary')?.finding).toBe('unreachable');
     s.aws.faults.length = 0;

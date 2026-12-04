@@ -1,5 +1,5 @@
 # YouTube upload text (spec 10 task 12)
-Upload as **Public**. Add `video/captions.en.srt` as English captions. Send the link back.
+Upload `video/renders/Afterimage-Demo-Revised.mp4` (2:16) as **Public**. Do not upload `captions.en.srt` for this cut: it was timed to the earlier 2:46 video and no longer matches. The revised video has burned-in captions. Send the link back.
 The ElevenLabs plan tier was not confirmed (CAPTURE.md says "owner to report"). The title carries "elevenlabs.io" so it is safe on the free plan. If you are on a paid plan, you may delete it.
 
 ## Title
@@ -22,15 +22,15 @@ Built with Kiro: steering files hold the rules the backend could not break, spec
 Made for Kiroween 2026, Costume Contest.
 
 Chapters
-0:00 Can you prove every copy is gone?
-0:12 Erase the primary record
-0:25 Scan all four locations
-0:42 Read the same items with the AWS CLI
-0:57 Restore from backup
-1:20 The certificate and the replica
-1:44 How Kiro shaped the build
-2:14 Control run: a blocked read is not a return
-2:34 Read again after every restore
+0:00 Erase request: Evelyn Marlow
+0:08 Erase the primary record
+0:20 Scan all four locations
+0:34 Read the same case with the AWS CLI
+0:50 Restore from backup
+1:07 The certificate and the replica
+1:28 How Kiro shaped the build
+1:50 Control run: block the verifier's read
+2:04 Import succeeded, verification failed. No ghost.
 
 Credits
 Narration and sound effects: generated with ElevenLabs (elevenlabs.io).

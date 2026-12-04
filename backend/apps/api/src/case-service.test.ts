@@ -12,13 +12,16 @@ function clock() {
   return () => new Date(Date.UTC(2026, 9, 31, 12, 0, t++));
 }
 
-/** In-memory stores with every read, every remove and every import counted. */
+/** In-memory stores with every read, every remove and every import counted. A restore read counts as `'primary'`. */
 function countedStores(mem = new InMemoryCaseStores()) {
   const reads: CaseStoreId[] = [];
   let imports = 0;
   let removes = 0;
   const stores: CaseStores = {
-    reader: { read: (caseId, store, seed) => { reads.push(store); return mem.reader.read(caseId, store, seed); } },
+    reader: {
+      read: (caseId, store, seed) => { reads.push(store); return mem.reader.read(caseId, store, seed); },
+      readImport: (caseId, seed, commandId) => { reads.push('primary'); return mem.reader.readImport(caseId, seed, commandId); },
+    },
     writer: {
       ...mem.writer,
       remove: (caseId, store, seed) => { removes++; return mem.writer.remove(caseId, store, seed); },
@@ -69,7 +72,8 @@ describe('every finding comes from a Verifier read (spec 03 task 1, VERIFY-1)', 
       [{ type: 'inspect', store: 'export' }, ['export']],
       [{ type: 'erase-copy', store: 'export' }, []],
       [{ type: 'inspect', store: 'export' }, ['export']],
-      [{ type: 'restore' }, ['primary']],
+      // CMD-6: precondition re-read of primary and backup, then the verifying read of primary.
+      [{ type: 'restore' }, ['primary', 'backup', 'primary']],
     ];
     for (const [i, [command, expectedReads]] of steps.entries()) {
       const before = (await service.get(id))!;
@@ -97,8 +101,8 @@ describe('every finding comes from a Verifier read (spec 03 task 1, VERIFY-1)', 
     const file = await ok(service, id, 'restore', { type: 'restore' });
     expect(file.events.some((e) => e.kind === 'restore')).toBe(true);
     expect(file.events.some((e) => e.kind === 'return')).toBe(false);
-    expect(store(file, 'primary').finding).not.toBe('returned');
-    expect(store(file, 'analytics').pendingCheck).toBe(false);
+    expect(store(file, 'primary')).toMatchObject({ finding: 'unreachable', checkedAt: null });
+    expect(store(file, 'analytics').pendingCheck).toBe(true);
   });
 
   it('dates each read event and checkedAt with the time of that read', async () => {
@@ -117,7 +121,10 @@ describe('server-held seed record (spec 06 task 4)', () => {
     const seed: SeedRecord = { exportVersionId: 'v-export-1', snapshotVersionId: 'v-snapshot-1', recordTag: 'tag-1' };
     const seen: unknown[] = [];
     const service = new CaseService({
-      reader: { read: (caseId, s, ref) => { seen.push(['read', s, ref]); return mem.reader.read(caseId, s, ref); } },
+      reader: {
+        read: (caseId, s, ref) => { seen.push(['read', s, ref]); return mem.reader.read(caseId, s, ref); },
+        readImport: (caseId, ref, commandId) => { seen.push(['read', 'primary', ref]); return mem.reader.readImport(caseId, ref, commandId); },
+      },
       writer: {
         seed: async (caseId) => { await mem.writer.seed(caseId); return seed; },
         remove: (caseId, s, ref) => { seen.push(['remove', s, ref]); return mem.writer.remove(caseId, s, ref); },
@@ -502,5 +509,301 @@ describe('global active-case cap (spec 06 task 7, AWS-7)', () => {
     expect(calls).toEqual(['refresh']);
     expect(await service.apply(id, 'erase', 0, { type: 'erase-primary' })).toEqual(erased);
     expect(calls).toEqual(['refresh']);
+  });
+});
+
+/** Journal whose `put` for one phase throws without storing the entry: the invocation dies before that checkpoint lands. */
+class CrashBeforeJournal extends InMemoryRestoreJournal {
+  private crashed = false;
+  constructor(private readonly crashAt: RestorePhase) { super(); }
+  override async put(entry: RestoreJournalEntry): Promise<void> {
+    if (!this.crashed && entry.phase === this.crashAt) {
+      this.crashed = true;
+      throw new Error('SIMULATED_CRASH');
+    }
+    await super.put(entry);
+  }
+}
+
+describe('interrupted written checkpoint (restore-verification-integrity-fix task 4, #35)', () => {
+  /*
+   * Bug condition exploration (RestoreRetry, journalPhase = 'read', primary holds this command's item).
+   * EXPECTED TO FAIL on unfixed code. Counterexample (recorded on the unfixed code, see the run in the task notes):
+   * the first delivery of `restore-1` imports (one successful conditional primary write) and dies before the
+   * `written` journal put lands; the retry with the same commandId and expectedRevision finds the journal at
+   * `read`, imports again, the conditional write fails and the service answers RESTORE_NOT_ALLOWED. The case
+   * stays at revision 2 with primary `clear`, and the journal stays at `read`.
+   */
+  it('lets a retry at phase read decide from a direct read: one write overall, restore then return, journal verified', async () => {
+    const mem = new InMemoryCaseStores();
+    let writerCalls = 0;
+    let writeSuccesses = 0;
+    let detectionAndVerifyingReads = 0;
+    const stores: CaseStores = {
+      reader: {
+        ...mem.reader,
+        ...({
+          readImport: (...args: unknown[]) => {
+            detectionAndVerifyingReads++;
+            return (mem.reader as unknown as { readImport: (...a: unknown[]) => Promise<unknown> }).readImport(...args);
+          },
+        } as object),
+      } as CaseStores['reader'],
+      writer: {
+        ...mem.writer,
+        importBackupToPrimary: async (caseId, seed, commandId) => {
+          writerCalls++;
+          const wrote = await mem.writer.importBackupToPrimary(caseId, seed, commandId);
+          if (wrote) writeSuccesses++;
+          return wrote;
+        },
+      },
+    };
+    const journal = new CrashBeforeJournal('written');
+    const service = new CaseService(stores, { now: clock(), journal });
+    const id = await scannedCase(service);
+    const expectedRevision = (await service.get(id))!.revision;
+
+    await expect(service.apply(id, 'restore-1', expectedRevision, { type: 'restore' })).rejects.toThrow('SIMULATED_CRASH');
+    expect(writeSuccesses).toBe(1);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('read');
+
+    detectionAndVerifyingReads = 0;
+    const retry = await service.apply(id, 'restore-1', expectedRevision, { type: 'restore' });
+    expect(retry.kind).toBe('ok');
+    if (retry.kind !== 'ok') return;
+    expect(retry.file.events.slice(-2).map((e) => e.kind)).toEqual(['restore', 'return']);
+    expect(store(retry.file, 'primary')).toMatchObject({ finding: 'returned', sourceId: 'backup' });
+    expect(retry.file.revision).toBe(expectedRevision + 1);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('verified');
+    expect(writeSuccesses).toBe(1);
+    expect(writerCalls).toBeLessThanOrEqual(1);
+    expect(detectionAndVerifyingReads).toBe(2);
+  });
+});
+
+describe('retry at phase read decides from a direct read (restore-verification-integrity-fix task 10, #35)', () => {
+  type ReadImport = (caseId: string, seed: SeedRecord, commandId: string) => Promise<{ state: string; errorCode?: string }>;
+  /** Stores whose `readImport` answers with `override(n)` for the n-th call (1 based) when it returns a value, else the real read. */
+  function stores(mem: InMemoryCaseStores, override: (n: number) => { state: string; errorCode?: string } | undefined = () => undefined) {
+    let n = 0;
+    let successes = 0;
+    let writes = 0;
+    const real = mem.reader.readImport as unknown as ReadImport;
+    const s: CaseStores = {
+      reader: { ...mem.reader, readImport: (async (c: string, seed: SeedRecord, cmd: string) => override(++n) ?? real(c, seed, cmd)) as never },
+      writer: {
+        ...mem.writer,
+        importBackupToPrimary: async (c, seed, cmd) => {
+          writes++;
+          const wrote = await mem.writer.importBackupToPrimary(c, seed, cmd);
+          if (wrote) successes++;
+          return wrote;
+        },
+      },
+    };
+    return { s, writes: () => writes, successes: () => successes, reads: () => n };
+  }
+  /** The first delivery imports, then dies before the `written` journal put lands. */
+  async function crashedAfterImport(override?: (n: number) => { state: string; errorCode?: string } | undefined) {
+    const mem = new InMemoryCaseStores();
+    const t = stores(mem, override);
+    const journal = new CrashBeforeJournal('written');
+    const service = new CaseService(t.s, { now: clock(), journal });
+    const id = await scannedCase(service);
+    const rev = (await service.get(id))!.revision;
+    await expect(service.apply(id, 'restore-1', rev, { type: 'restore' })).rejects.toThrow('SIMULATED_CRASH');
+    expect(t.successes()).toBe(1);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('read');
+    return { mem, t, journal, service, id, rev };
+  }
+
+  it('own item then matched verifying read: one successful write, restore then return, journal verified (2.9, 2.10)', async () => {
+    const { t, journal, service, id, rev } = await crashedAfterImport();
+    const r = await service.apply(id, 'restore-1', rev, { type: 'restore' });
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.file.events.slice(-2).map((e) => e.kind)).toEqual(['restore', 'return']);
+    expect(store(r.file, 'primary')).toMatchObject({ finding: 'returned', sourceId: 'backup' });
+    expect(r.file.revision).toBe(rev + 1);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('verified');
+    expect(t.successes()).toBe(1);
+    expect(parseCaseFile(r.file).ok).toBe(true);
+  });
+
+  it('own item then failed verifying read: one restore, no return, primary unreachable, journal failed (2.12)', async () => {
+    // The first delivery died before any read, so read 1 of the retry is the detection read and read 2 the verifying read.
+    const { journal, service, id, rev, t } = await crashedAfterImport((n) => (n === 2 ? { state: 'UNKNOWN', errorCode: 'AccessDenied' } : undefined));
+    const before = (await service.get(id))!;
+    const r = await service.apply(id, 'restore-1', rev, { type: 'restore' });
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.file.events.filter((e) => e.kind === 'restore')).toHaveLength(1);
+    expect(r.file.events.some((e) => e.kind === 'return')).toBe(false);
+    expect(store(r.file, 'primary')).toMatchObject({ finding: 'unreachable', checkedAt: null });
+    expect(r.file.revision).toBe(rev + 1);
+    expect(before.revision).toBe(rev);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('failed');
+    expect(t.successes()).toBe(1);
+    expect(store(r.file, 'analytics').pendingCheck).toBe(true);
+  });
+
+  it('no item at phase read imports exactly once (3.5)', async () => {
+    const mem = new InMemoryCaseStores();
+    const t = stores(mem);
+    let crashed = false;
+    const s: CaseStores = {
+      reader: t.s.reader,
+      writer: { ...t.s.writer, importBackupToPrimary: async (c, seed, cmd) => { if (!crashed) { crashed = true; throw new Error('SIMULATED_CRASH'); } return t.s.writer.importBackupToPrimary(c, seed, cmd); } },
+    };
+    const journal = new InMemoryRestoreJournal();
+    const service = new CaseService(s, { now: clock(), journal });
+    const id = await scannedCase(service);
+    const rev = (await service.get(id))!.revision;
+    await expect(service.apply(id, 'restore-1', rev, { type: 'restore' })).rejects.toThrow('SIMULATED_CRASH');
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('read');
+    const r = await service.apply(id, 'restore-1', rev, { type: 'restore' });
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.file.events.slice(-2).map((e) => e.kind)).toEqual(['restore', 'return']);
+    expect(t.successes()).toBe(1);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('verified');
+  });
+
+  it.each([
+    ['no import reference', undefined],
+    ['another command', { commandId: 'restore-other', versionId: 'in-memory-snapshot' }],
+    ['another version', { commandId: 'restore-1', versionId: 'v-other' }],
+  ])('a foreign item (%s) gives RESTORE_CONFLICT and changes nothing (2.11)', async (_n, ref) => {
+    const { mem, t, journal, service, id, rev } = await crashedAfterImport();
+    mem.putOutOfBand(id, 'primary', ref);
+    const before = await service.get(id);
+    const writesBefore = t.writes();
+    expect(await service.apply(id, 'restore-1', rev, { type: 'restore' })).toEqual({ kind: 'rejected', code: 'RESTORE_CONFLICT' });
+    expect(await service.get(id)).toEqual(before);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('read');
+    expect(await mem.reader.readImport(id, IN_MEMORY_SEED, 'restore-1')).toMatchObject({ state: 'FOREIGN' });
+    expect(t.writes()).toBe(writesBefore);
+  });
+
+  it('a failed detection read gives RESTORE_STATE_UNKNOWN with no write, and a later retry reads again (2.17)', async () => {
+    // The first delivery died before any read, so the retry's detection read is read 1: fail it.
+    let failFirst = true;
+    const { t, journal, service, id, rev } = await crashedAfterImport((n) => {
+      if (n >= 1 && failFirst) { failFirst = false; return { state: 'UNKNOWN', errorCode: 'AccessDenied' }; }
+      return undefined;
+    });
+    const before = await service.get(id);
+    const readsBefore = t.reads();
+    const writesBefore = t.writes();
+    expect(await service.apply(id, 'restore-1', rev, { type: 'restore' })).toEqual({ kind: 'rejected', code: 'RESTORE_STATE_UNKNOWN' });
+    expect(await service.get(id)).toEqual(before);
+    expect((await journal.get(id, 'restore-1'))?.phase).toBe('read');
+    expect(t.writes()).toBe(writesBefore);
+    expect(t.reads()).toBe(readsBefore + 1);
+    const again = await service.apply(id, 'restore-1', rev, { type: 'restore' });
+    expect(again.kind).toBe('ok');
+    expect(t.reads()).toBeGreaterThan(readsBefore + 1);
+    expect(t.successes()).toBe(1);
+  });
+});describe('analytics after a recorded import (restore-verification-integrity-fix task 11, #36, 2.15)', () => {
+  /** Restore with a primary that becomes unreadable right after the import, so the verifying read fails and no return is appended. */
+  async function restoredWithFailedRead(analyticsCopyBeforeRestore: boolean) {
+    const mem = new InMemoryCaseStores();
+    const service = new CaseService(mem, { now: clock() });
+    const id = await scannedCase(service);
+    if (!analyticsCopyBeforeRestore) {
+      await ok(service, id, 'erase-analytics', { type: 'erase-copy', store: 'analytics' });
+      await ok(service, id, 'inspect-analytics-0', { type: 'inspect', store: 'analytics' });
+    }
+    const before = store((await service.get(id))!, 'analytics');
+    mem.failReadsAfterNextImport();
+    const file = await ok(service, id, 'restore-1', { type: 'restore' });
+    expect(file.events.some((e) => e.kind === 'return')).toBe(false);
+    expect(store(file, 'analytics')).toEqual({ ...before, pendingCheck: true });
+    return { mem, service, id };
+  }
+  it('a replica that copied the restored item before the read gives found and clears pendingCheck', async () => {
+    const { mem, service, id } = await restoredWithFailedRead(false);
+    mem.putOutOfBand(id, 'analytics');
+    const file = await ok(service, id, 'inspect-analytics', { type: 'inspect', store: 'analytics' });
+    expect(store(file, 'analytics')).toMatchObject({ finding: 'found', pendingCheck: false });
+    expect(store(file, 'analytics').checkedAt).not.toBeNull();
+  });
+  it('a read before the replica applied the change gives clear at that read time', async () => {
+    const { service, id } = await restoredWithFailedRead(false);
+    const file = await ok(service, id, 'inspect-analytics', { type: 'inspect', store: 'analytics' });
+    expect(store(file, 'analytics')).toMatchObject({ finding: 'clear', pendingCheck: false });
+    const read = file.events.filter((e) => e.kind === 'inspection' && e.store === 'analytics').at(-1)!;
+    expect(store(file, 'analytics').checkedAt).toBe(read.at);
+  });
+  it('an UNKNOWN analytics read gives unreachable and leaves the location unverified', async () => {
+    const { mem, service, id } = await restoredWithFailedRead(true);
+    mem.setUnreachable('analytics', true);
+    const file = await ok(service, id, 'inspect-analytics', { type: 'inspect', store: 'analytics' });
+    expect(store(file, 'analytics')).toMatchObject({ finding: 'unreachable', checkedAt: null });
+  });
+});
+describe('restore outcomes: journal path x confirming read (restore-verification-integrity-fix task 11, Properties 1, 4, 5, 6)', () => {
+  type Out = { state: string; errorCode?: string } | undefined;
+  const reads: Array<[string, Out, boolean]> = [
+    ['PRESENT', undefined, true],
+    ['ABSENT', { state: 'ABSENT' }, false],
+    ['FOREIGN-missing', { state: 'FOREIGN', errorCode: 'IMPORT_REF_MISSING' }, false],
+    ['FOREIGN-version', { state: 'FOREIGN', errorCode: 'IMPORT_REF_MISMATCH' }, false],
+    ['FOREIGN-command', { state: 'FOREIGN', errorCode: 'IMPORT_REF_MISMATCH' }, false],
+    ['UNKNOWN', { state: 'UNKNOWN', errorCode: 'AccessDenied' }, false],
+  ];
+  const paths = [
+    ['first delivery', 0],
+    ['retry at read with own item', 1],
+    ['retry at read with no item', 1],
+    ['resume at written', 0],
+  ] as const;
+  const cases = paths.flatMap(([p, skip]) => reads.map(([r, out, returns]) => [p, skip, r, out, returns] as const));
+  it.each(cases)('%s x %s', async (path, skip, _read, out, returns) => {
+    const mem = new InMemoryCaseStores();
+    let armed = false;
+    let k = 0;
+    let successes = 0;
+    let crashImport = path === 'retry at read with no item';
+    const real = mem.reader.readImport as unknown as (c: string, s: SeedRecord, cmd: string) => Promise<unknown>;
+    const s: CaseStores = {
+      reader: { ...mem.reader, readImport: (async (c: string, seed: SeedRecord, cmd: string) => {
+        if (armed && ++k > skip && out !== undefined) return out;
+        return real(c, seed, cmd);
+      }) as never },
+      writer: {
+        ...mem.writer,
+        importBackupToPrimary: async (c, seed, cmd) => {
+          if (crashImport) { crashImport = false; throw new Error('SIMULATED_CRASH'); }
+          const wrote = await mem.writer.importBackupToPrimary(c, seed, cmd);
+          if (wrote) successes++;
+          return wrote;
+        },
+      },
+    };
+    const crashAt: RestorePhase | undefined = path === 'retry at read with own item' ? 'written' : path === 'resume at written' ? 'verified' : undefined;
+    const journal = crashAt ? new CrashBeforeJournal(crashAt) : path === 'retry at read with no item' ? new InMemoryRestoreJournal() : new InMemoryRestoreJournal();
+    const service = new CaseService(s, { now: clock(), journal });
+    const id = await scannedCase(service);
+    const before = store((await service.get(id))!, 'analytics');
+    const rev = (await service.get(id))!.revision;
+    if (path !== 'first delivery') {
+      await expect(service.apply(id, 'restore-1', rev, { type: 'restore' })).rejects.toThrow('SIMULATED_CRASH');
+    }
+    armed = true;
+    const r = await service.apply(id, 'restore-1', rev, { type: 'restore' });
+    expect(r.kind).toBe('ok');
+    if (r.kind !== 'ok') return;
+    expect(r.file.events.some((e) => e.kind === 'return')).toBe(returns);
+    expect(r.file.events.filter((e) => e.kind === 'restore')).toHaveLength(1);
+    expect(store(r.file, 'analytics')).toEqual({ ...before, pendingCheck: true });
+    expect(successes).toBeLessThanOrEqual(1);
+    expect(parseCaseFile(r.file).ok).toBe(true);
+    const json = JSON.stringify(r.file);
+    for (const secret of [IN_MEMORY_SEED.snapshotVersionId, IN_MEMORY_SEED.exportVersionId, IN_MEMORY_SEED.recordTag, 'restore-other']) {
+      expect(json).not.toContain(secret);
+    }
   });
 });

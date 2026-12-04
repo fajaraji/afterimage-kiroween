@@ -4,7 +4,9 @@ import { Verifier } from './verifier.js';
 
 const T = new Date(Date.UTC(2026, 9, 31, 12, 0, 0));
 const SEED = IN_MEMORY_SEED;
-const verifierOver = (read: StoreReader['read']) => new Verifier({ read }, () => T);
+const noImport: StoreReader['readImport'] = async () => ({ state: 'UNKNOWN', errorCode: 'READ_FAILED' });
+const verifierOver = (read: StoreReader['read']) => new Verifier({ read, readImport: noImport }, () => T);
+const importOver = (readImport: unknown) => new Verifier({ read: async () => ({ state: 'ABSENT' }), readImport } as unknown as StoreReader, () => T);
 
 describe('Verifier (spec 03 task 1: VERIFY-1, VERIFY-2, VERIFY-6, VERIFY-7)', () => {
   it('passes a successful read through with the UTC time of the read', async () => {
@@ -26,7 +28,7 @@ describe('Verifier (spec 03 task 1: VERIFY-1, VERIFY-2, VERIFY-6, VERIFY-7)', ()
     let t = 0;
     const calls: string[] = [];
     const verifier = new Verifier(
-      { read: async () => { await Promise.resolve(); calls.push('read'); return { state: 'ABSENT' }; } },
+      { read: async () => { await Promise.resolve(); calls.push('read'); return { state: 'ABSENT' }; }, readImport: noImport },
       () => { calls.push('clock'); return new Date(Date.UTC(2026, 9, 31, 12, 0, t++)); },
     );
     await verifier.observe('case-a', 'export', SEED);
@@ -69,8 +71,39 @@ describe('Verifier (spec 03 task 1: VERIFY-1, VERIFY-2, VERIFY-6, VERIFY-7)', ()
 
   it('is built from a read-only adapter: the reader exposes no write and the writer exposes no read (VERIFY-7)', () => {
     const stores = new InMemoryCaseStores();
-    expect(Object.keys(stores.reader)).toEqual(['read']);
+    expect(Object.keys(stores.reader)).toEqual(['read', 'readImport']);
     expect(Object.keys(stores.writer).sort()).toEqual(['importBackupToPrimary', 'remove', 'seed']);
     expect(stores.reader).not.toBe(stores.writer as unknown);
+  });
+});
+
+describe('Verifier.observeImport (restore-verification-integrity-fix 2.1, 2.2, 2.4)', () => {
+  const obs = (v: Verifier) => v.observeImport('case-a', SEED, 'restore-1');
+
+  it('passes PRESENT and ABSENT through with the read time', async () => {
+    expect(await obs(importOver(async () => ({ state: 'PRESENT' })))).toEqual({ store: 'primary', state: 'PRESENT', checkedAt: T.toISOString() });
+    expect((await obs(importOver(async () => ({ state: 'ABSENT' })))).state).toBe('ABSENT');
+  });
+
+  it('passes the arguments to the reader and keeps FOREIGN with its code', async () => {
+    const seen: unknown[] = [];
+    const v = importOver(async (...a: unknown[]) => { seen.push(a); return { state: 'FOREIGN', errorCode: 'IMPORT_MISMATCH' }; });
+    expect(await obs(v)).toEqual({ store: 'primary', state: 'FOREIGN', checkedAt: T.toISOString(), errorCode: 'IMPORT_MISMATCH' });
+    expect(seen).toEqual([['case-a', SEED, 'restore-1']]);
+  });
+
+  it('replaces an unsafe code and keeps the FOREIGN state', async () => {
+    const r = await obs(importOver(async () => ({ state: 'FOREIGN', errorCode: 'arn:aws:s3:::b' })));
+    expect(r).toMatchObject({ state: 'FOREIGN', errorCode: 'READ_FAILED' });
+  });
+
+  it('turns a throw, a missing readImport and a malformed result into UNKNOWN', async () => {
+    const e = Object.assign(new Error('secret'), { name: 'AccessDenied' });
+    expect(await obs(importOver(async () => { throw e; }))).toMatchObject({ state: 'UNKNOWN', errorCode: 'AccessDenied' });
+    expect(await obs(importOver(undefined))).toMatchObject({ state: 'UNKNOWN', errorCode: 'TypeError' });
+    const readOnly = new Verifier({ read: async () => ({ state: 'PRESENT' }) } as unknown as StoreReader, () => T);
+    expect(await obs(readOnly)).toMatchObject({ state: 'UNKNOWN', errorCode: 'TypeError' });
+    expect(await obs(importOver(async () => ({ state: 'present' })))).toMatchObject({ state: 'UNKNOWN', errorCode: 'READ_INVALID' });
+    expect(await obs(importOver(async () => ({ state: 'UNKNOWN', errorCode: 'bad code!' })))).toMatchObject({ state: 'UNKNOWN', errorCode: 'READ_FAILED' });
   });
 });
