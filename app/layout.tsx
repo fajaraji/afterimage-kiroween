@@ -8,7 +8,7 @@ import './globals.css';
 import './atlas.css';
 
 export const metadata: Metadata = {
-  title: 'Afterimage | Erasure investigation',
+  title: 'Afterimage — Deleted is never dead',
   description: 'Trace a fictional erasure request through a haunted storage map. Inspect the evidence that each copy leaves behind.'
 };
 

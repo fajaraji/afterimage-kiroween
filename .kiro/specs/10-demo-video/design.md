@@ -37,7 +37,7 @@ The live rules are at `https://kiroween.devpost.com/rules`. The planning session
 
 ### App (live, Connected)
 - **Site and API:**
-  - Site: `https://d3gqz5mr2cdh01.cloudfront.net`. The API is on the same address (`/cases`, `/cases/{id}`, `/cases/{id}/commands`), and the allowed origin is the site URL.
+  - Site: `https://afterimage.web.id`. The API is on the same address (`/cases`, `/cases/{id}`, `/cases/{id}/commands`), and the allowed origin is the site URL.
   - Reloading the page opens a new case. The case ID lives only in page memory, and the page never shows it.
   - A case expires 1 hour after its last command.
 - **Synthetic data:**
@@ -106,7 +106,7 @@ Log the times the policy was added and removed. While the Deny is in place, any 
 
 ### Evidence export
 - **Command**, from `backend/`, within the hour:
-  `$env:API_BASE='https://d3gqz5mr2cdh01.cloudfront.net'; $env:WEB_ORIGIN='https://d3gqz5mr2cdh01.cloudfront.net'; npm.cmd run export:evidence -- <caseId>`
+  `$env:API_BASE='https://afterimage.web.id'; $env:WEB_ORIGIN='https://afterimage.web.id'; npm.cmd run export:evidence -- <caseId>`
   - It writes `backend/docs/evidence/case-<hash>.json`, where `<hash>` is the first 12 hex characters of the SHA-256 of the case ID.
   - It refuses to write if the output matches a leak pattern.
   - If `@afterimage/contracts` cannot be found, run `npm.cmd run build -w @afterimage/contracts` first.

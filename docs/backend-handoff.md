@@ -2,7 +2,7 @@
 
 Afterimage mengikuti satu pelanggan fiktif yang meminta penghapusan. Pengunjung menghapus data utama, membaca empat tempat penyimpanan, lalu mencoba memulihkan backup. Hantu berarti pembacaan menemukan salinan. Nisan berarti pembacaan memastikan data absen di lokasi itu pada waktu tertentu. Adegan puncak Costume Contest bergantung pada dua peristiwa terpisah, yaitu impor backup dan pembacaan yang membuktikan data kembali.
 
-Frontend dibangun dengan Codex. Bagianmu adalah membangun backend AWS dengan Kiro dan mengevaluasi apakah pengalaman di browser sesuai dengan bukti di penyimpanan. Demo publik di-host di AWS, disajikan dari S3 melalui CloudFront, dan dibangun dengan alamat API yang sama dengan alamat situsnya. [Coba demo Afterimage di AWS](https://d3gqz5mr2cdh01.cloudfront.net)
+Frontend dibangun dengan Codex. Bagianmu adalah membangun backend AWS dengan Kiro dan mengevaluasi apakah pengalaman di browser sesuai dengan bukti di penyimpanan. Demo publik di-host di AWS, disajikan dari S3 melalui CloudFront, dan dibangun dengan alamat API yang sama dengan alamat situsnya. [Coba demo Afterimage di AWS](https://afterimage.web.id)
 
 ## Alur AWS untuk video juri
 

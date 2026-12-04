@@ -23,6 +23,7 @@
  * keep coming from `afterimage:frontendOrigin`, which a second deploy sets to the `SiteUrl` output.
  */
 import { Annotations, CfnOutput, Duration, Fn, RemovalPolicy, Stack, Tags, type StackProps } from 'aws-cdk-lib';
+import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import * as budgets from 'aws-cdk-lib/aws-budgets';
@@ -38,6 +39,7 @@ import type { Construct } from 'constructs';
 import { join } from 'node:path';
 import { BUDGET_EMAIL_CONTEXT, BUDGET_NOTIFICATIONS, isReservedEmailDomain, parseBudgetEmail, parseBudgetUsd } from './budget';
 import { parseFrontendOrigin } from './frontend-origin';
+import { parseSiteDomain, type SiteDomain } from './site-domain';
 import { backendRoot, lambdaEntry } from './paths';
 
 /** Attribute that holds the DynamoDB TTL (epoch seconds) on every case item. */
@@ -84,6 +86,12 @@ export interface AfterimageStackProps extends StackProps {
   readonly frontendOrigin: string;
   /** Global cap on active cases, 1 to 2000. Default `MAX_ACTIVE_CASES`. */
   readonly maxActiveCases?: number;
+  /**
+   * Optional custom domain for the distribution. When set, `frontendOrigin` must be exactly `https://<domainName>`
+   * so CORS and `FRONTEND_ORIGIN` match the address visitors use. The certificate is an existing ACM certificate in
+   * us-east-1 (CloudFront requirement); the stack never requests one and never touches DNS.
+   */
+  readonly siteDomain?: SiteDomain;
   /** Monthly cost budget in USD, above 0 and at most 100 (`afterimage:budgetUsd` in cdk.json). */
   readonly budgetUsd: number;
   /** The one address that receives budget alerts (`-c afterimage:budgetEmail=...`). Required: no stack without a budget alarm. */
@@ -97,6 +105,10 @@ export class AfterimageStack extends Stack {
   constructor(scope: Construct, id: string, props: AfterimageStackProps) {
     super(scope, id, props);
     const frontendOrigin = parseFrontendOrigin(props.frontendOrigin);
+    const siteDomain = props.siteDomain && parseSiteDomain(props.siteDomain.domainName, props.siteDomain.certificateArn);
+    if (siteDomain && frontendOrigin !== `https://${siteDomain.domainName}`) {
+      throw new Error(`With a custom domain, afterimage:frontendOrigin must be exactly https://${siteDomain.domainName}`);
+    }
     const budgetUsd = parseBudgetUsd(props.budgetUsd);
     const budgetEmail = parseBudgetEmail(props.budgetEmail);
     const maxActiveCases = props.maxActiveCases ?? MAX_ACTIVE_CASES;
@@ -337,10 +349,16 @@ export class AfterimageStack extends Stack {
         allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
       },
       additionalBehaviors: { '/cases': apiBehavior, '/cases/*': apiBehavior },
+      // Optional custom domain: alias plus an imported us-east-1 ACM certificate. DNS stays outside the stack.
+      ...(siteDomain && {
+        domainNames: [siteDomain.domainName],
+        certificate: acm.Certificate.fromCertificateArn(this, 'SiteCertificate', siteDomain.certificateArn),
+        minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
+      }),
     });
 
     new CfnOutput(this, 'SiteUrl', {
-      value: `https://${distribution.distributionDomainName}`,
+      value: siteDomain ? `https://${siteDomain.domainName}` : `https://${distribution.distributionDomainName}`,
       description: 'Judge URL. Build the frontend with NEXT_PUBLIC_AFTERIMAGE_API_BASE set to it, then deploy again with -c afterimage:frontendOrigin=<SiteUrl>',
     });
     new CfnOutput(this, 'SiteBucketName', { value: siteBucket.bucketName, description: 'Upload target for the frontend out/ folder' });

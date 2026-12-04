@@ -1,5 +1,5 @@
 # Roadmap (Costume Contest, evidence first)
-**Status:** plan. `AfterimageDev` and the CloudFront site are deployed to a sandbox account (spec 06 tasks 8.4 and 10.2). The browser check through CloudFront ran on 2026-12-02 and 2026-12-03 (task 10.3). The owner's Cost Explorer export, received 2026-12-03, shows 0 USD for every listed service, with its limits in "Cost" in `../infra/README.md` (task 10.4; `BUILD_LOG.md`). Deploy, `cdk bootstrap`, IAM changes and spend need the owner's explicit approval. Deadline: Dec 4, 2026 2:00 PM PST. Plan to submit by Dec 3.
+**Status:** phases 1 to 6 are done except the items in the "Open" list below. `AfterimageDev` and the CloudFront site are deployed to a sandbox account (spec 06 tasks 8.4 and 10.2), and the site uses the custom domain https://afterimage.web.id. The browser check through CloudFront ran on 2026-12-02 and 2026-12-03 (task 10.3). The owner's Cost Explorer export, received 2026-12-03, shows 0 USD for every listed service, with its limits in "Cost" in `../infra/README.md` (task 10.4). The demo video is uploaded. Deploy, `cdk bootstrap`, IAM changes and spend need the owner's explicit approval. Deadline: Dec 4, 2026 2:00 PM PST.
 
 | Phase | Deliverable | Verification gate |
 |---|---|---|
@@ -14,6 +14,11 @@
 1. If the AWS flow is not working end to end a week before the deadline, stop adding features and fix correctness.
 2. Never ship a `return` event that a read did not confirm. Cut features before cutting verification.
 3. Freeze features three days before the deadline. Use the rest for security, accessibility, the live URL and the submission.
+
+## Open
+- Specs 02 and 03 tasks marked "Open:", and spec 01 tasks 6 and 7.
+- `infra/cdk.json` does not yet name the custom domain (`../infra/README.md`, "Custom domain").
+- Muted viewing of the video by a new viewer, a playback test from the YouTube page, and the Devpost entry (`HACKATHON.md`).
 
 ## Deferred
 Per-revision certificate archive, extra stores, authentication, multi-region.

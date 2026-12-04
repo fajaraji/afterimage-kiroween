@@ -20,16 +20,18 @@ Context values (`cdk.json`, or `-c key=value`, which arrives as a string):
 
 | Key | Default | Rule |
 |---|---|---|
-| `afterimage:frontendOrigin` | `https://d3gqz5mr2cdh01.cloudfront.net` in `cdk.json`, the `SiteUrl` of the deployed distribution (since task 10.5; `http://localhost:3000` before) | One exact origin (scheme, host, optional port), HTTPS unless it is localhost, with no wildcard, path or trailing slash. A test checks that the `cdk.json` default is an exact HTTPS origin. Used for CORS and passed to the three route functions as `FRONTEND_ORIGIN`. `cdk diff` and `cdk deploy` need no `-c` for it. A `-c afterimage:frontendOrigin=<origin>` with any other origin moves CORS and `FRONTEND_ORIGIN` away from the site, and `POST /cases` and every command from the site then get 403 `ORIGIN_NOT_ALLOWED` (see "Frontend hosting") |
+| `afterimage:frontendOrigin` | `https://d3gqz5mr2cdh01.cloudfront.net` in `cdk.json`, the `SiteUrl` of the deployed distribution (since task 10.5; `http://localhost:3000` before) | One exact origin (scheme, host, optional port), HTTPS unless it is localhost, with no wildcard, path or trailing slash. A test checks that the `cdk.json` default is an exact HTTPS origin. Used for CORS and passed to the three route functions as `FRONTEND_ORIGIN`. `cdk.json` still holds the old `*.cloudfront.net` origin, so with the custom domain `cdk diff` and `cdk deploy` need all three of `-c afterimage:frontendOrigin=https://<domain>`, `-c afterimage:siteDomain=<domain>` and `-c afterimage:siteCertificateArn=<arn>`, or `cdk.json` must be updated first (see "Custom domain"). Without a domain, no `-c` is needed for it. A `-c afterimage:frontendOrigin=<origin>` with any other origin moves CORS and `FRONTEND_ORIGIN` away from the site, and `POST /cases` and every command from the site then get 403 `ORIGIN_NOT_ALLOWED` (see "Frontend hosting") |
 | `afterimage:budgetUsd` | `5` in `cdk.json` | Monthly budget in USD, above 0 and at most 100, at most 2 decimal places (`lib/budget.ts`) |
+| `afterimage:siteDomain` | none (unset) | Optional custom domain: one exact lowercase host name such as `afterimage.web.id`, no wildcard, scheme or path (`lib/site-domain.ts`). Set it together with `afterimage:siteCertificateArn`; setting only one fails synthesis. When set, `afterimage:frontendOrigin` must be exactly `https://<domain>` or the stack throws. See "Custom domain" |
+| `afterimage:siteCertificateArn` | none (unset) | ARN of an existing ACM certificate in `us-east-1` for that domain (CloudFront requirement, whatever Region the stack uses). The stack imports it and never requests one |
 | `afterimage:budgetEmail` | none, required | One plain address `local@host.tld`, passed with `-c` only. Never commit a real address; tests and docs use `owner@example.com`. Errors do not repeat the value |
 
 ## Files
 
 - `bin/afterimage.ts`: the entry point. It calls `defineAfterimageApp` in `lib/app.ts`, which reads the context and builds the one stack `AfterimageDev`.
 - `lib/afterimage-stack.ts`: all resources and IAM.
-- `lib/budget.ts`: budget amount and email validation and the notification list. `lib/frontend-origin.ts`: origin validation. `lib/paths.ts`: finds `apps/lambdas/src`.
-- `test/afterimage-stack.test.ts`: resource, CORS, IAM, log retention, budget and frontend hosting tests, including the exact permission list of each role, the site bucket policy and the missing-email refusal.
+- `lib/budget.ts`: budget amount and email validation and the notification list. `lib/frontend-origin.ts`: origin validation. `lib/site-domain.ts`: custom domain and certificate validation. `lib/paths.ts`: finds `apps/lambdas/src`.
+- `test/afterimage-stack.test.ts`: resource, CORS, IAM, log retention, budget, frontend hosting and custom domain tests, including the exact permission list of each role, the site bucket policy and the missing-email refusal.
 
 ## Resources
 
@@ -49,7 +51,7 @@ Context values (`cdk.json`, or `-c key=value`, which arrives as a string):
 
 CORS: exactly the configured origin, methods `GET`, `POST`, `OPTIONS`, header `Content-Type`, `allowCredentials: true` while the frontend still sends credentials, max age 10 minutes. API Gateway answers preflight and adds the headers to Lambda responses; with CORS configured it ignores CORS headers from the integration ([Configure CORS for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html)). The route Lambdas return none. They get the same origin as `FRONTEND_ORIGIN` and answer 403 `{"code":"ORIGIN_NOT_ALLOWED"}` to a request whose `Origin` header names another origin, as the local shell does. No cookies are set anywhere (ADR-0008).
 
-Not included on purpose: Step Functions, SQS, SNS, Bedrock, Amplify, KMS keys, custom resources (so no `BucketDeployment` and no `autoDeleteObjects`), budget actions, CloudFront logs, WAF, a custom domain, Lambda reserved concurrency (new accounts can have a concurrency limit of 10, and reserving it can fail the deploy). CloudWatch alarms on Lambda errors, throttles and duration (`docs/AWS-COST-AND-SAFETY.md`) are not in the stack yet: without SNS they could not notify anyone, so they need an owner decision.
+Not included on purpose: Step Functions, SQS, SNS, Bedrock, Amplify, KMS keys, custom resources (so no `BucketDeployment` and no `autoDeleteObjects`), budget actions, CloudFront logs, WAF, a certificate request or DNS records (the custom domain is optional and imports an existing certificate), Lambda reserved concurrency (new accounts can have a concurrency limit of 10, and reserving it can fail the deploy). CloudWatch alarms on Lambda errors, throttles and duration (`docs/AWS-COST-AND-SAFETY.md`) are not in the stack yet: without SNS they could not notify anyone, so they need an owner decision.
 
 ## Abuse limits and expiry (task 7, AWS-3, AWS-7)
 
@@ -211,8 +213,8 @@ Resources, all in `AfterimageDev`:
 - `SiteBucket`: see the "Resources" table. The bucket policy has the TLS deny and one Allow: `s3:GetObject` on `SiteBucket/*` for `cloudfront.amazonaws.com` when `AWS:SourceArn` is `arn:<partition>:cloudfront::<account>:distribution/<this distribution>`. CDK's `S3BucketOrigin.withOriginAccessControl` writes that statement (its default access level, `READ`). There is no `s3:ListBucket`, so S3 answers 403, not 404, for a key that is not in the bucket.
 - Origin access control: origin type `s3`, signing `always`, protocol `sigv4`. No legacy origin access identity.
 - `ApiOriginRequestPolicy`: headers `Origin` and `Content-Type` only, no cookies, no query strings. The viewer's `Host` is not forwarded; CloudFront sets `Host` to the API's host name, which API Gateway needs.
-- `SiteDistribution`: price class `PriceClass_200`, HTTP/2, IPv6 on, the default `*.cloudfront.net` certificate. No alias, ACM certificate, Route 53 record, WAF, CloudFront function, Lambda@Edge, custom error response, standard log or real-time log.
-- Outputs: `SiteUrl` (`https://` plus the distribution domain, with no trailing slash, which is the exact form `afterimage:frontendOrigin` accepts), `SiteBucketName`, `SiteDistributionId`.
+- `SiteDistribution`: price class `PriceClass_200`, HTTP/2, IPv6 on, the default `*.cloudfront.net` certificate unless a custom domain is set (see "Custom domain"). No Route 53 record, WAF, CloudFront function, Lambda@Edge, custom error response, standard log or real-time log.
+- Outputs: `SiteUrl` (`https://` plus the custom domain when one is set, otherwise the distribution domain, with no trailing slash, which is the exact form `afterimage:frontendOrigin` accepts), `SiteBucketName`, `SiteDistributionId`.
 - No new Lambda, Lambda permission or IAM role (see "IAM roles"). No custom resource: the stack tests fail on any `Custom::` or `AWS::CloudFormation::CustomResource` type.
 
 Left out on purpose:
@@ -267,6 +269,16 @@ After step 3:
 
 Not known until task 10.3: whether the site shows the Connected label and completes erase, scan and restore through CloudFront, and whether a foreign origin gets 403 through CloudFront. For the cost, task 10.4 recorded the owner's Cost Explorer export, with 0 USD for every listed service, and its limits (see "Cost"). No cost estimate has been made.
 
+## Custom domain (optional, AWS-11)
+
+Code and template tests: `lib/site-domain.ts`, `lib/afterimage-stack.ts`, `test/afterimage-stack.test.ts`. The owner reports that `https://afterimage.web.id` was deployed on 2026-12-04 (`docs/BUILD_LOG.md`, entry of that date); no agent re-checked it.
+
+- **Inputs:** `afterimage:siteDomain` and `afterimage:siteCertificateArn` (see the context table). Both come from CDK context, never from a client. Neither or both must be set. The domain is one lowercase host name, the certificate an ACM ARN in `us-east-1`.
+- **What the stack does:** adds the domain as an alias on `SiteDistribution`, imports the certificate by ARN, sets the minimum viewer protocol to TLS 1.2 (2021 policy) and shows the domain in `SiteUrl`. It requests no certificate and creates no DNS record.
+- **Origin rule:** `afterimage:frontendOrigin` must equal `https://<domain>`. CORS and `FRONTEND_ORIGIN` then match the address visitors use, and the route Lambdas keep answering 403 `ORIGIN_NOT_ALLOWED` for any other origin.
+- **Outside the stack (owner steps):** request and validate the certificate in ACM `us-east-1`, and point DNS at the distribution. For a bare root domain, a CNAME is not allowed at some DNS hosts; an ALIAS or ANAME record, or Route 53 (a new paid service, needs the owner's approval), is required.
+- **Deploy keys:** run from `backend/infra` after `npm run build` in `backend/`, and add `-c afterimage:siteDomain=<domain> -c afterimage:siteCertificateArn=<arn> -c afterimage:frontendOrigin=https://<domain>` to every `cdk diff` and `cdk deploy`, or write the three values into `cdk.json`. A deploy without them moves CORS back to the old origin and removes the alias.
+- **Frontend build:** `NEXT_PUBLIC_AFTERIMAGE_API_BASE` is fixed at build time. Rebuild with it set to `https://<domain>`, upload `out/` and invalidate CloudFront (see "Publish"). A build made for the old `*.cloudfront.net` address fails with "Failed to fetch" on the domain because CORS blocks the cross-origin call.
 ## Deploy (owner approval required)
 
 **Steps 1 to 4 are done.** The owner signed in (step 1), Kiro ran `cdk diff` (step 2) and, after approval, `cdk bootstrap` (step 3), followed by a second `cdk diff` that created a change set. After a second approval, Kiro ran a guard `cdk diff` that matched the reviewed one and then `cdk deploy` (step 4); `AfterimageDev` is `CREATE_COMPLETE` in the sandbox account. No request has been sent to the deployed API yet (task 9). Each step is recorded in `docs/BUILD_LOG.md` (spec 06 task 8.4). The commands are listed so the owner can review them. Run them only after explicit approval, with credentials for the sandbox account (AWS-9). The route Lambdas are wired to the adapters (task 8.2), but they have run only against in-process fakes. Whether they serve cases on AWS is first known after a deploy (task 9; see "Route Lambdas" for what only a sandbox can show). No cost estimate has been made for this stack.
