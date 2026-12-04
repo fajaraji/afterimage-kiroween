@@ -218,8 +218,8 @@ describe('route Lambdas over the AWS adapters (spec 06 task 8.2)', () => {
     // one exception is the writer's read of the named snapshot version for the restore import.
     const storeReads = requests.filter((q) => (q.action === 'dynamodb:GetItem' && STORE_TABLES.includes(q.table!)) || q.action.startsWith('s3:Get'));
     expect(storeReads.filter((q) => q.role !== 'VerifierRole')).toEqual([expect.objectContaining({ role: 'CommandsRole', action: 's3:GetObjectVersion' })]);
-    // scan (4) and the restore's verifying read of primary (1)
-    expect(storeReads.filter((q) => q.role === 'VerifierRole')).toHaveLength(5);
+    // scan (4), the restore's precondition re-reads of primary and backup (2, CMD-6) and its verifying read of primary (1)
+    expect(storeReads.filter((q) => q.role === 'VerifierRole')).toHaveLength(7);
     expect(new Set(byRole(requests, 'VerifierRole').map((q) => q.action))).toEqual(new Set(['dynamodb:GetItem', 's3:GetObject', 's3:GetObjectVersion']));
     expect(new Set(byRole(requests, 'ReplicaRole').map((q) => q.action))).toEqual(new Set(['dynamodb:PutItem']));
     expect(s.aws.denied).toEqual([]);
@@ -436,6 +436,92 @@ describe('route Lambdas over the AWS adapters (spec 06 task 8.2)', () => {
   });
 });
 
+/**
+ * Bug condition exploration (restore-verification-integrity-fix task 1, #33, requirements 2.5 to 2.7).
+ * EXPECTED TO FAIL ON UNFIXED CODE: the real reader returns ABSENT for these bodies, so the scan sets backup
+ * `clear` with a `checkedAt` instead of `unreachable` with `checkedAt: null`.
+ */
+describe('a snapshot with an unreadable or ambiguous row is unreachable, never clear (#33)', () => {
+  const rows = (tag: string): [string, unknown[]][] => [
+    ['another subject with this name', [{ subjectId: 'CUS-0999', name: 'Evelyn Marlow', recordTag: 'zzzzzzzz' }]],
+    ['another subject with this name, spacing and case changed', [{ subjectId: 'CUS-0999', name: ' evelyn  MARLOW ', recordTag: 'zzzzzzzz' }]],
+    ['another subject with this record tag', [{ subjectId: 'CUS-0999', name: 'Other Person', recordTag: tag }]],
+    ['a row without subjectId', [{ name: 'Evelyn Marlow', recordTag: tag }]],
+    ['a non-object row', [42]],
+  ];
+
+  it.each([0, 1, 2, 3, 4])('row set %i: scan gives backup unreachable and restore answers 422 with the case unchanged', async (n) => {
+    const s = setup();
+    const opened = await open(s);
+    const tag = String(s.aws.item(NAMES.customers, `CASE#${opened.id}`, 'SUBJECT#CUS-0713')?.recordTag);
+    const erased = await run(s, opened, { type: 'erase-primary' });
+    const key = `cases/${opened.id}/snapshots/SNP-0042.json`;
+    const [, records] = rows(tag)[n]!;
+    const body = JSON.stringify({ snapshotId: 'SNP-0042', caseId: opened.id, synthetic: true, records });
+    s.aws.objects.set(key, s.aws.versions(key).map((v) => ({ ...v, body })));
+
+    const scanned = await run(s, erased, { type: 'scan' });
+    expect(finding(scanned, 'backup')).toMatchObject({ finding: 'unreachable', checkedAt: null });
+
+    const r = await send(s, opened.id, scanned.revision, { type: 'restore' });
+    expect(r.statusCode).toBe(422);
+    expect(asCase(await s.get(event('GET /cases/{id}', { id: opened.id })))).toEqual(scanned);
+  });
+});
+
+/**
+ * Restore verification read over the AWS adapters (restore-verification-integrity-fix task 9.7, #32;
+ * requirements 2.1 to 2.3, 3.15). Between the import's PutItem and the confirming GetItem, the primary
+ * item is overwritten by something other than this import. The confirming read must not report a return,
+ * and the response must not carry a version ID, the other command ID or an ARN.
+ */
+describe('a primary item overwritten after the import never confirms a return (#32)', () => {
+  const overwrites: Array<[string, (from: Record<string, any>) => Record<string, any> | undefined]> = [
+    ['without restoredFrom', () => undefined],
+    ['with restoredFrom naming command restore-other', (from) => ({ M: { ...from.M, commandId: { S: 'restore-other' } } })],
+  ];
+  it.each(overwrites)('overwritten %s: restore kept, no return, primary unreachable', async (_name, change) => {
+    const s = setup();
+    const opened = await open(s);
+    const erased = await run(s, opened, { type: 'erase-primary' });
+    const scanned = await run(s, erased, { type: 'scan' });
+    const pk = `CASE#${opened.id}`;
+    let imported = false;
+    let overwritten = false;
+    s.aws.faults.push((q) => {
+      if (q.role === 'CommandsRole' && q.action === 'dynamodb:PutItem' && q.table === NAMES.customers) imported = true;
+      else if (imported && !overwritten && q.role === 'VerifierRole' && q.action === 'dynamodb:GetItem' && q.table === NAMES.customers) {
+        const item = s.aws.item(NAMES.customers, pk, 'SUBJECT#CUS-0713')!;
+        const { restoredFrom, ...rest } = item as Record<string, any>;
+        const next = change(restoredFrom);
+        s.aws.table(NAMES.customers).set(`${pk}|SUBJECT#CUS-0713`, next ? { ...rest, restoredFrom: next } : rest);
+        overwritten = true;
+      }
+      return undefined;
+    });
+    const restored = await run(s, scanned, { type: 'restore' });
+    expect(imported && overwritten).toBe(true);
+    expect(restored.events.some((e) => e.kind === 'restore')).toBe(true);
+    expect(restored.events.some((e) => e.kind === 'return')).toBe(false);
+    expect(finding(restored, 'primary')).toMatchObject({ finding: 'unreachable', checkedAt: null });
+    expect(restored.events.at(-1)).toMatchObject({ kind: 'inspection', store: 'primary' });
+    // No-leak: no S3 version ID, no other command ID and no ARN in the response or the reloaded case.
+    const versionIds = [
+      ...s.aws.versions(`cases/${opened.id}/snapshots/SNP-0042.json`),
+      ...s.aws.versions(`cases/${opened.id}/exports/customers.csv`),
+    ].map((v) => v.versionId);
+    expect(versionIds.length).toBeGreaterThan(0);
+    const reloaded = await s.get(event('GET /cases/{id}', { id: opened.id }));
+    expectClean(reloaded);
+    for (const text of [JSON.stringify(restored), reloaded.body]) {
+      for (const v of versionIds) expect(text).not.toContain(v);
+      expect(text).not.toContain('restore-other');
+      expect(text).not.toMatch(/arn:aws|123456789012/);
+    }
+    expect(s.aws.denied).toEqual([]);
+    expect(s.aws.problems).toEqual([]);
+  });
+});
 describe('configuration fails closed (spec 06 task 8.2)', () => {
   const REQUIRED = {
     create: ['FRONTEND_ORIGIN', 'CASES_TABLE', 'CUSTOMERS_TABLE', 'BUCKET_NAME'],

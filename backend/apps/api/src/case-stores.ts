@@ -26,29 +26,59 @@ export const IN_MEMORY_SEED: SeedRecord = Object.freeze({
 export class InMemoryCaseStores implements CaseStores {
   private readonly data = new Map<string, Set<CaseStoreId>>();
   private readonly down = new Set<CaseStoreId>();
+  /** The import each case's primary record names (`restoredFrom` on AWS). Absent for a record put out of band. */
+  private readonly imports = new Map<string, { snapshotVersionId: string; commandId: string }>();
+  /** Provenance of the primary item: `null` means the item carries no import reference (seeded or out of band). */
+  private readonly importRef = new Map<string, { commandId: string; versionId: string } | null>();
   private failPrimaryAfterImport = false;
 
   readonly reader: StoreReader = {
-    read: async (caseId, store) => {
+    read: async (caseId, store, _seed, expectImport) => {
       if (this.down.has(store)) return { state: 'UNKNOWN', errorCode: 'STORE_UNREACHABLE' };
       const held = this.data.get(caseId);
       if (!held) return { state: 'UNKNOWN', errorCode: 'CASE_NOT_SEEDED' };
+      if (store === 'primary' && expectImport && held.has('primary')) {
+        // Like the AWS reader: a record that does not name the expected import is not a match.
+        const got = this.imports.get(caseId);
+        if (got?.snapshotVersionId !== expectImport.snapshotVersionId || got.commandId !== expectImport.commandId) {
+          return { state: 'UNKNOWN', errorCode: 'IMPORT_MISMATCH' };
+        }
+      }
       return { state: held.has(store) ? 'PRESENT' : 'ABSENT' };
+    },
+    readImport: async (caseId, seed, commandId) => {
+      if (this.down.has('primary')) return { state: 'UNKNOWN', errorCode: 'STORE_UNREACHABLE' };
+      const held = this.data.get(caseId);
+      if (!held) return { state: 'UNKNOWN', errorCode: 'CASE_NOT_SEEDED' };
+      if (!held.has('primary')) return { state: 'ABSENT' };
+      const ref = this.importRef.get(caseId) ?? null;
+      if (ref === null) return { state: 'FOREIGN', errorCode: 'IMPORT_REF_MISSING' };
+      if (ref.commandId !== commandId || ref.versionId !== seed.snapshotVersionId) {
+        return { state: 'FOREIGN', errorCode: 'IMPORT_REF_MISMATCH' };
+      }
+      return { state: 'PRESENT' };
     },
   };
 
   readonly writer: StoreWriter = {
     seed: async (caseId) => {
       this.data.set(caseId, new Set(ALL));
+      this.importRef.set(caseId, null);
       return { ...IN_MEMORY_SEED };
     },
     remove: async (caseId, store) => {
       this.data.get(caseId)?.delete(store);
+      if (store === 'primary') {
+        this.imports.delete(caseId);
+        this.importRef.delete(caseId);
+      }
     },
-    importBackupToPrimary: async (caseId) => {
+    importBackupToPrimary: async (caseId, seed, commandId) => {
       const held = this.data.get(caseId);
       if (!held || !held.has('backup') || held.has('primary')) return false;
       held.add('primary');
+      this.imports.set(caseId, { snapshotVersionId: seed.snapshotVersionId, commandId });
+      this.importRef.set(caseId, { commandId, versionId: seed.snapshotVersionId });
       if (this.failPrimaryAfterImport) {
         this.failPrimaryAfterImport = false;
         this.down.add('primary');
@@ -69,7 +99,12 @@ export class InMemoryCaseStores implements CaseStores {
   }
 
   /** Test switch: a copy written by something other than the API, such as the replica stream after a restore. */
-  putOutOfBand(caseId: string, store: CaseStoreId): void {
+  putOutOfBand(caseId: string, store: CaseStoreId, ref?: { commandId: string; versionId: string }): void {
     this.data.get(caseId)?.add(store);
+    if (store === 'primary') {
+      this.importRef.set(caseId, ref ?? null);
+      if (ref) this.imports.set(caseId, { snapshotVersionId: ref.versionId, commandId: ref.commandId });
+      else this.imports.delete(caseId);
+    }
   }
 }

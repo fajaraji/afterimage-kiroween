@@ -4,6 +4,7 @@ import { MAX_REQUEST_BODY_BYTES, parseCaseFile, type CaseFile } from '@afterimag
 import { createHandler, type HttpRequest } from './handler.js';
 import { InMemoryCaseState } from './case-state.js';
 import { IN_MEMORY_SEED, InMemoryCaseStores } from './case-stores.js';
+import { InMemoryRestoreJournal } from './restore-journal.js';
 import type { RequestLogLine } from './log.js';
 
 const ORIGIN = 'https://afterimage.example';
@@ -342,7 +343,7 @@ describe('analytics after a verified return (spec 02 task 8, CMD-11)', () => {
     expect(finding(file, 'analytics')).toMatchObject({ finding: expected, pendingCheck: false });
   });
 
-  it('leaves analytics untouched when the verifying read fails and no return is appended', async () => {
+  it("keeps analytics' finding and sets pendingCheck when the verifying read fails", async () => {
     const stores = new InMemoryCaseStores();
     const { open, command } = setup(stores);
     let file = (await command(await open(), { type: 'erase-primary' })).json as CaseFile;
@@ -351,7 +352,30 @@ describe('analytics after a verified return (spec 02 task 8, CMD-11)', () => {
     stores.failReadsAfterNextImport();
     file = (await command(file, { type: 'restore' })).json;
     expect(file.events.some((e) => e.kind === 'return')).toBe(false);
-    expect(finding(file, 'analytics')).toEqual(before);
+    expect(finding(file, 'analytics')).toEqual({ ...before, pendingCheck: true });
+  });
+});
+
+/**
+ * Spec restore-verification-integrity-fix task 5 (#36), local failed-read control (2.14). BUG CONDITION EXPLORATION.
+ * Counterexample on unfixed code: analytics { finding: 'found', pendingCheck: false } after the failed read;
+ * expected { ...before, pendingCheck: true }.
+ */
+describe('failed confirming read over HTTP makes analytics pending (#36, 2.14)', () => {
+  it('answers 200 with the restore event, primary unreachable, analytics pending and no return event', async () => {
+    const stores = new InMemoryCaseStores();
+    const { open, command } = setup(stores);
+    let file = (await command(await open(), { type: 'erase-primary' })).json as CaseFile;
+    file = (await command(file, { type: 'scan' })).json;
+    const before = finding(file, 'analytics');
+    stores.failReadsAfterNextImport();
+    const res = await command(file, { type: 'restore' });
+    expect(res.res.status).toBe(200);
+    file = res.json as CaseFile;
+    expect(file.events.some((e) => e.kind === 'restore')).toBe(true);
+    expect(file.events.some((e) => e.kind === 'return')).toBe(false);
+    expect(finding(file, 'primary')).toMatchObject({ finding: 'unreachable', checkedAt: null });
+    expect(finding(file, 'analytics')).toEqual({ ...before, pendingCheck: true });
   });
 });
 
@@ -615,5 +639,46 @@ describe('abuse limits, expiry and privacy (spec 06 task 7; AWS-3, AWS-7)', () =
     });
     await expect(handle({ method: 'POST', path: '/cases', headers: VISITOR, body: '{}' })).rejects.toThrow('WRITE_FAILED');
     expect(lines).toEqual([{ method: 'POST', route: '/cases', status: 500, code: 'WRITE_FAILED' }]);
+  });
+});
+
+/**
+ * Spec restore-verification-integrity-fix task 10 (#35), over HTTP. The first delivery imported and died
+ * before its `written` checkpoint: the journal holds `read` and the primary holds the item.
+ */
+describe('retry at phase read over HTTP (#35)', () => {
+  async function crashedDelivery(foreign: boolean) {
+    const stores = new InMemoryCaseStores();
+    const journal = new InMemoryRestoreJournal();
+    const handle = createHandler({ allowedOrigin: ORIGIN, stores, journal, now: () => new Date(Date.UTC(2026, 9, 31, 12, 0, 0)) });
+    const call = async (path: string, body?: unknown) => {
+      const res = await handle({ method: 'POST', path, headers: {}, body: body === undefined ? undefined : JSON.stringify(body) });
+      return { res, json: JSON.parse(res.body) };
+    };
+    let file = (await call('/cases', {})).json as CaseFile;
+    file = (await call(`/cases/${file.id}/commands`, { commandId: 'erase', expectedRevision: file.revision, command: { type: 'erase-primary' } })).json;
+    file = (await call(`/cases/${file.id}/commands`, { commandId: 'scan', expectedRevision: file.revision, command: { type: 'scan' } })).json;
+    await journal.put({ caseId: file.id, commandId: 'restore-1', snapshotRef: 'SNP-0042', phase: 'read' });
+    await stores.writer.importBackupToPrimary(file.id, IN_MEMORY_SEED, 'restore-1');
+    if (foreign) stores.putOutOfBand(file.id, 'primary', { commandId: 'restore-other', versionId: IN_MEMORY_SEED.snapshotVersionId });
+    return { call, file, journal };
+  }
+
+  it('answers 200 with restore and return, and no Set-Cookie', async () => {
+    const { call, file, journal } = await crashedDelivery(false);
+    const r = await call(`/cases/${file.id}/commands`, { commandId: 'restore-1', expectedRevision: file.revision, command: { type: 'restore' } });
+    expect(r.res.status).toBe(200);
+    expect(Object.keys(r.res.headers).map((k) => k.toLowerCase())).not.toContain('set-cookie');
+    expect((r.json as CaseFile).events.slice(-2).map((e) => e.kind)).toEqual(['restore', 'return']);
+    expect((await journal.get(file.id, 'restore-1'))?.phase).toBe('verified');
+  });
+
+  it('answers 422 RESTORE_CONFLICT with a body holding only the code for a foreign item', async () => {
+    const { call, file } = await crashedDelivery(true);
+    const r = await call(`/cases/${file.id}/commands`, { commandId: 'restore-1', expectedRevision: file.revision, command: { type: 'restore' } });
+    expect(r.res.status).toBe(422);
+    expect(r.json).toEqual({ code: 'RESTORE_CONFLICT' });
+    expect(Object.keys(r.res.headers).map((k) => k.toLowerCase())).not.toContain('set-cookie');
+    expect(r.res.body).not.toContain('restore-other');
   });
 });

@@ -98,7 +98,7 @@ export function createStoreWriter(ports: WritePorts, config: WriterConfig, optio
     const VersionId = ref.snapshotVersionId;
     const got = await guarded(() => s3.getObjectVersion({ Bucket: bucketName, Key: snapshotKey(id), VersionId }));
     if (got?.kind !== 'object' || typeof got.body !== 'string' || (got.versionId !== undefined && got.versionId !== VersionId)) return false;
-    const snap = readSnapshot(got.body, id);
+    const snap = readSnapshot(got.body, id, ref.recordTag);
     if (snap.kind !== 'record' || snap.record.recordTag !== ref.recordTag) return false;
     const item = restoredItem(id, snap.record, { snapshotVersionId: VersionId, commandId: cmd }, expiresAt());
     const put = await guarded(() => dynamo.putItem({ TableName: customersTable, Item: item, ...ONLY_IF_ABSENT }));

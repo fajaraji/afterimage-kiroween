@@ -64,7 +64,7 @@ const refuse = async (): Promise<never> => {
 /** Ports a route's role may not use. Not on that route's code path; a call throws `PORT_NOT_AVAILABLE`. */
 export const unavailable: Readonly<Omit<RoutePorts, 'state'>> = Object.freeze({
   stores: Object.freeze({
-    reader: Object.freeze({ read: refuse }),
+    reader: Object.freeze({ read: refuse, readImport: refuse }),
     writer: Object.freeze({ seed: refuse, remove: refuse, importBackupToPrimary: refuse }),
   }),
   journal: Object.freeze({ get: refuse, put: refuse }),

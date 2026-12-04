@@ -15,16 +15,21 @@
  *   seed. That version is the whole scope: a delete marker on the key does not hide it, and
  *   `NoSuchVersion` (that version was deleted) is ABSENT.
  *
+ * - `readImport` (restore verification): one consistent `GetItem` of the primary item on the customers
+ *   table, same deadline as `read`. PRESENT only if the item is this case's record and its
+ *   `restoredFrom` names the snapshot, the seeded snapshot version and the given command ID. A matching
+ *   record without that reference is FOREIGN; no item is ABSENT; a failed or malformed read is UNKNOWN.
+ *
  * PRESENT needs the payload to name this case, subject and record tag. Every other outcome, including
  * a denied read (403), throttling, a malformed response and a read that passes the deadline, is
  * UNKNOWN with a short code. Invalid input throws before any client call.
  */
-import type { CaseStoreId, SeedRecord, StoreRead, StoreReader } from '@afterimage/contracts';
+import type { CaseStoreId, ImportRead, ImportReference, SeedRecord, StoreRead, StoreReader } from '@afterimage/contracts';
 import { parseReaderConfig, type ReaderConfig } from './config.js';
 import { AdapterConfigError, safeErrorCode, withDeadline } from './errors.js';
-import { customerKey, exportKey, parseCaseId, parseStoreId, snapshotKey, type AdapterStoreId } from './keys.js';
+import { customerKey, exportKey, parseCaseId, parseCommandId, parseStoreId, snapshotKey, type AdapterStoreId } from './keys.js';
 import type { GetObjectResult, ReadPorts } from './ports.js';
-import { isReplicaTombstone, parseSeedRecord, recognizeExport, recognizeItem, recognizeSnapshot, type Recognized } from './records.js';
+import { isReplicaTombstone, namesImport, parseSeedRecord, recognizeImportedItem, recognizeExport, recognizeItem, recognizeSnapshot, type Recognized, type RecognizedSnapshot } from './records.js';
 
 /** Per-read deadline. Four sequential reads in a scan stay inside the 10 s Lambda timeout. */
 export const DEFAULT_READ_TIMEOUT_MS = 2000;
@@ -51,7 +56,8 @@ function checked(got: unknown): GetObjectResult | undefined {
   return undefined;
 }
 
-function fromRecognized(r: Recognized): StoreRead {
+function fromRecognized(r: Recognized | RecognizedSnapshot): StoreRead {
+  if (typeof r === 'object') return unknown(r.invalid);
   switch (r) {
     case 'present': return { state: 'PRESENT' };
     case 'absent': return { state: 'ABSENT' };
@@ -66,7 +72,7 @@ export function createStoreReader(ports: ReadPorts, config: ReaderConfig, option
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 10_000) throw new AdapterConfigError('INVALID_READ_TIMEOUT');
   const { dynamo, s3 } = ports;
 
-  async function readOne(caseId: string, store: AdapterStoreId, seed: SeedRecord, signal: AbortSignal): Promise<StoreRead> {
+  async function readOne(caseId: string, store: AdapterStoreId, seed: SeedRecord, signal: AbortSignal, expectImport?: ImportReference): Promise<StoreRead> {
     switch (store) {
       case 'primary':
       case 'analytics': {
@@ -76,7 +82,10 @@ export function createStoreReader(ports: ReadPorts, config: ReaderConfig, option
         const item = (out as { Item?: unknown }).Item;
         // Only the replica writes tombstones, and only in analytics; one in primary is a mismatch.
         if (store === 'analytics' && isReplicaTombstone(item, caseId)) return { state: 'ABSENT' };
-        return fromRecognized(recognizeItem(item, caseId, seed.recordTag));
+        const recognized = recognizeItem(item, caseId, seed.recordTag);
+        // CMD-8: a verifying read of the primary must find this import, not just any matching record.
+        if (store === 'primary' && expectImport && recognized === 'present' && !namesImport(item, expectImport)) return unknown('IMPORT_MISMATCH');
+        return fromRecognized(recognized);
       }
       case 'export': {
         const got = checked(await s3.getObject({ Bucket: bucketName, Key: exportKey(caseId) }, signal));
@@ -101,16 +110,31 @@ export function createStoreReader(ports: ReadPorts, config: ReaderConfig, option
     }
   }
 
-  const read = async (caseId: string, store: CaseStoreId, seed: SeedRecord): Promise<StoreRead> => {
+  const read = async (caseId: string, store: CaseStoreId, seed: SeedRecord, expectImport?: ImportReference): Promise<StoreRead> => {
     const id = parseCaseId(caseId);
     const target = parseStoreId(store);
     const ref = parseSeedRecord(seed);
     try {
-      return await withDeadline(timeoutMs, (signal) => readOne(id, target, ref, signal));
+      return await withDeadline(timeoutMs, (signal) => readOne(id, target, ref, signal, expectImport));
     } catch (err) {
       return unknown(safeErrorCode(err));
     }
   };
 
-  return Object.freeze({ read });
+  const readImport = async (caseId: string, seed: SeedRecord, commandId: string): Promise<ImportRead> => {
+    const id = parseCaseId(caseId);
+    const ref = parseSeedRecord(seed);
+    const cmd = parseCommandId(commandId);
+    try {
+      return await withDeadline(timeoutMs, async (signal): Promise<ImportRead> => {
+        const out: unknown = await dynamo.getItem({ TableName: customersTable, Key: customerKey(id), ConsistentRead: true }, signal);
+        if (typeof out !== 'object' || out === null) return { state: 'UNKNOWN', errorCode: 'READ_INVALID' };
+        return recognizeImportedItem((out as { Item?: unknown }).Item, id, ref, cmd);
+      });
+    } catch (err) {
+      return { state: 'UNKNOWN', errorCode: safeErrorCode(err) };
+    }
+  };
+
+  return Object.freeze({ read, readImport });
 }

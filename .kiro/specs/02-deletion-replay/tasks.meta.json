@@ -1,0 +1,50 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "4. Implement restore preconditions and refusal when primary is not clear or backup is clear. (CMD-6)": [
+      {
+        "executionId": "fae41a05-a2f4-46b0-9ec3-60de4fed20ed",
+        "chatSessionId": "sess_d0c3576d-17a0-404a-95e7-cf737e042721",
+        "timestamp": 1796403918018
+      }
+    ],
+    "5. Implement restore import with conditional write, restore journal, verifying read and the `return` event, with tests for a matching read. (CMD-7,8)": [
+      {
+        "executionId": "a885132f-f0a5-4f74-9934-b478afb4e750",
+        "chatSessionId": "sess_f979b60d-59e6-4560-adad-35c78c682538",
+        "timestamp": 1796404140042
+      }
+    ],
+    "6. Add failure tests: import succeeds but verification read fails, read returns another subject or tag, and wrong source. No `return` in any of them. (CMD-9)": [
+      {
+        "executionId": "bd6d1733-ce11-4c51-b1ce-717ba33702c7",
+        "chatSessionId": "sess_23b44547-9bf5-4549-9500-40e5ce44d0c5",
+        "timestamp": 1796404396305
+      },
+      {
+        "executionId": "bd6d1733-ce11-4c51-b1ce-717ba33702c7",
+        "chatSessionId": "sess_23b44547-9bf5-4549-9500-40e5ce44d0c5",
+        "timestamp": 1796404543215
+      }
+    ],
+    "11. Compare outputs with `runDemo` snapshots for the five evaluation scenarios in `docs/backend-handoff.md`. (CMD-1 to CMD-13)": [
+      {
+        "executionId": "2fe15569-ce9b-4fb8-a628-2920a331fb90",
+        "chatSessionId": "sess_32f1ae5a-fd0b-4e3e-912f-07229e8fbec1",
+        "timestamp": 1796404759329
+      }
+    ],
+    "8. When an import is recorded (a `restore` event is appended), set analytics `pendingCheck: true` without changing its finding, whatever the verifying read finds. Test a matched return, a failed read, a missing item and a mismatched import reference, a refused restore (analytics unchanged), and that a later `inspect` reports the actual read. (CMD-11)": [
+      {
+        "executionId": "44e1d18c-84ac-45e4-8d78-093c84aec39e",
+        "chatSessionId": "sess_78eb760a-0cbb-4194-bcf7-a1387311d8d9",
+        "timestamp": 1796413436244
+      },
+      {
+        "executionId": "44e1d18c-84ac-45e4-8d78-093c84aec39e",
+        "chatSessionId": "sess_78eb760a-0cbb-4194-bcf7-a1387311d8d9",
+        "timestamp": 1796413758035
+      }
+    ]
+  }
+}
