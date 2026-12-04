@@ -44,4 +44,4 @@ They are defined in the repository. The build log records no run of a named agen
 - Real AWS runs (`AfterimageDev`, `ap-southeast-1`) are recorded in spec 06 tasks 8.4, 9, 10.2 and 10.3, and in the evaluation row 5 entry.
 
 ## Outside Kiro
-The frontend was built by the repository owner with Codex before the backend plan was imported (commit `fe63f2e`, 2026-11-26). The demo video is made with HyperFrames and an ElevenLabs voiceover. The ElevenLabs client (`apps/api/src/elevenlabs.ts`) and `video/scripts/elevenlabs.mjs` are local tools for that voiceover. The deployed app does not import it.
+The frontend was built by the repository owner with Kiro before the backend plan was imported (commit `fe63f2e`, 2026-11-26). The demo video is made with HyperFrames and an ElevenLabs voiceover. The ElevenLabs client (`apps/api/src/elevenlabs.ts`) and `video/scripts/elevenlabs.mjs` are local tools for that voiceover. The deployed app does not import it.

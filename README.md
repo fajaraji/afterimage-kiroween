@@ -68,7 +68,7 @@ The backend was specified and built with Kiro. The root [`.kiro/`](.kiro) direct
 - **Steering:** product, guardrails, engineering, repo layout, API contracts, frontend and AWS-first rules, including the rule that no deploy, IAM change or spend happens without owner approval.
 - **Hook, agents and skills:** a save-time workspace check, three review and scenario agents, and four skills.
 
-[backend/docs/KIRO-USAGE.md](backend/docs/KIRO-USAGE.md) lists what was actually used and what was not (no MCP servers, no property-based tests). The frontend was built by a teammate with Codex before the backend plan was imported. The demo video was made with HyperFrames and an ElevenLabs voiceover.
+[backend/docs/KIRO-USAGE.md](backend/docs/KIRO-USAGE.md) lists what was actually used and what was not (no MCP servers, no property-based tests). The demo video was made with HyperFrames and an ElevenLabs voiceover.
 
 ## Run it locally
 
