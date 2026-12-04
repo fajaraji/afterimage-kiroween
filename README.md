@@ -1,43 +1,112 @@
 # Afterimage
 
-[Open the AWS-hosted demo, served by S3 and CloudFront](https://d3gqz5mr2cdh01.cloudfront.net)
+**Erase a customer record. Restore a backup. Then read the primary again to see whether the record came back.**
 
-Afterimage follows one fictional erasure request through a primary database, an analytics replica, a file export and a backup snapshot. Surviving copies appear as ghosts on an illustrated cemetery map. A read that confirms absence places a headstone. Restoring a retained snapshot reveals which record returned and why.
+[Live demo](https://afterimage.web.id) | [Demo video (under 3 min)](https://youtu.be/nv6ybJa3pjE) | [How Kiro was used](backend/docs/KIRO-USAGE.md) | [Security and privacy](backend/docs/SECURITY-PRIVACY.md)
 
-## Run the frontend
+Kiroween 2026, **Costume Contest**. A Halloween shadow theatre built around a real privacy problem: a deletion request can succeed in the primary database while copies survive in an analytics replica, a file export and a backup snapshot.
 
-Use Node.js 22.13 or newer and npm.
+> All data is fictional. One synthetic customer (Evelyn Marlow, `CUS-0713`) lives in one isolated case. Afterimage is a demonstration, not a compliance product. It makes no GDPR or legal-erasure claim.
 
-```sh
-npm ci
-npm run dev
+## The idea
+
+"Deleted" is a claim. Afterimage only reports what a direct read of a store returns, and it shows the UTC time of that read.
+
+One run proves three facts:
+
+1. After the erase, a fresh read of the **primary** finds nothing.
+2. The **backup** still holds a version with the record.
+3. After the restore, a new read of the primary finds the record again.
+
+If a read fails, the store is shown as **unverified**, never as clear. A return is only reported after a matching new read.
+
+## The four stores
+
+| Store | Backed by (AWS) | Role |
+|---|---|---|
+| `primary` | DynamoDB table | The record being erased |
+| `analytics` | DynamoDB replica table | A copy that erasure often misses |
+| `export` | S3 object | A file export |
+| `backup` | Versioned S3 snapshot | The retained copy that can bring the record back |
+
+## Try it
+
+Open the [live demo](https://afterimage.web.id). The label above the map says whether you are in the **Connected workspace** (real AWS reads) or the browser-only **Demo workspace**.
+
+1. **Erase primary record** removes the active record. Its finding stays pending.
+2. **Scan all locations** reads the four stores. The primary reads clear and three copies survive, drawn as ghosts. A dashed path marks a possible restore.
+3. **Restore from backup** imports the snapshot and reads the primary again. A confirmed read brings the apparition out of the primary grave. Reduced motion shows a still portrait instead.
+4. **View certificate** lists the latest findings and the primary readings on either side of the last import. **Print / save PDF** exports them.
+
+Select any location to read its evidence or to erase and recheck a single copy. **Reset case** starts a new investigation.
+
+## How it works
+
+```
+Browser (static Next.js export)
+   |  POST /cases   GET /cases/{id}   POST /cases/{id}/commands
+   v
+CloudFront --> API Gateway HTTP API --> Lambda (Node.js) --> DynamoDB + S3 (versioned)
 ```
 
-Open the local address printed by Next.js. Run `npm test` for the evidence-state tests, `npm run typecheck` for TypeScript, and `npm run build` for a production static export in `out/`. The AWS-hosted demo is this static export, built with `NEXT_PUBLIC_AFTERIMAGE_API_BASE` set to the site URL and uploaded to the site bucket behind CloudFront (see "Frontend hosting" in [backend/infra/README.md](backend/infra/README.md)). Any static host, including Cloudflare Pages, can serve the exported directory.
+- Responses are synchronous and return the full case file. Commands are deduplicated by `commandId`. A stale `expectedRevision` returns 409.
+- **No cookies and no visitor identifiers.** The unguessable case ID is the only access credential. Unknown or expired IDs return 404 and case data expires after a short TTL.
+- The server derives every table, key and path from the case ID. The client never names a resource.
+- State-proving DynamoDB reads use `ConsistentRead`. S3 checks name the versioning scope, because a delete marker can hide an object while older versions remain.
+- The stack is AWS CDK v2 in TypeScript. The frontend is hosted from a private S3 bucket behind CloudFront. A real run against AWS was recorded on 2026-12-03 (see `backend/docs/BUILD_LOG.md` and `backend/docs/evidence/`).
 
-## Try the case
+Contract: [docs/backend-contract.md](docs/backend-contract.md). Architecture: [backend/docs/ARCHITECTURE.md](backend/docs/ARCHITECTURE.md).
 
-A field instruction sits above the cemetery map on arrival. The four-stage itinerary marks the current step and explains what the next button does. One action beneath the map advances the entire case.
+## Built with Kiro
 
-1. **Erase primary record** removes the active record and leaves its finding pending.
-2. **Scan all locations** checks the four stores. The primary reads clear and three copies survive. A dashed path marks a possible restore from the backup.
-3. **Restore from backup** imports the snapshot and reads the primary again. A confirmed read brings a veiled apparition forward from the primary grave, with a creature snarl timed to the zoom. The scene withdraws into the grave and leaves a marked return route. Reduced motion displays a still portrait and a return imprint.
-4. **View certificate** opens the latest findings and the primary readings on either side of the last import. **Print / save PDF** exports that evidence. The case update number counts changes to case evidence.
+The backend was specified and built with Kiro. The root [`.kiro/`](.kiro) directory holds the work:
 
-Select a location to read its evidence or to erase and recheck an individual copy. These optional actions are in its evidence panel. Use **Map tools** to expand the scene, show paths, or replay the last action. After a confirmed return, **Replay the return** plays the apparition again, including after a reload. Replay preserves the evidence. Reduced-motion mode shows the result immediately. **Reset case** starts a new investigation. Reloading keeps the current case in this tab.
+- **Specs:** foundation, deletion replay, verification, reporting and submission, AWS serverless, and the demo video.
+- **Steering:** product, guardrails, engineering, repo layout, API contracts, frontend and AWS-first rules, including the rule that no deploy, IAM change or spend happens without owner approval.
+- **Hook, agents and skills:** a save-time workspace check, three review and scenario agents, and four skills.
 
-The default **Demo workspace** runs entirely in the browser. AWS service names describe the intended backend. The team is using Codex for the frontend and plans to implement the backend with Kiro. Add genuine Kiro work to the root `.kiro/` directory as the backend is developed.
+[backend/docs/KIRO-USAGE.md](backend/docs/KIRO-USAGE.md) lists what was actually used and what was not (no MCP servers, no property-based tests). The frontend was built by a teammate with Codex before the backend plan was imported. The demo video was made with HyperFrames and an ElevenLabs voiceover.
 
-## Connect the backend
+## Run it locally
 
-The backend handoff includes the AWS mapping, integration steps, acceptance scenarios and ideas for the team to evaluate. [Backend handoff in Bahasa Indonesia](docs/backend-handoff.md)
+Node.js 22.13 or newer.
 
-Set `NEXT_PUBLIC_AFTERIMAGE_API_BASE` to the HTTPS API origin and optional path prefix before building the frontend. For example, `https://api.example.org/v1`. The same interface switches to **Connected workspace** and consumes the server's evidence snapshots. The API origin and frontend origin may differ. See [the integration contract](docs/backend-contract.md).
+```sh
+# Frontend (repository root)
+npm ci
+npm run dev          # http://localhost:3000, browser-only Demo workspace
+npm test
+npm run typecheck
+npm run build        # static export in out/
 
-## Project tickets
+# Backend (backend/)
+cd backend
+npm ci
+npm test
+npm run validate:starter
+npm run audit:submission
+```
 
-Track implementation and verification in the [GitHub issues](https://github.com/fajaraji/afterimage-kiroween/issues?q=is%3Aissue).
+To point the frontend at an API, set `NEXT_PUBLIC_AFTERIMAGE_API_BASE` to the HTTPS API origin (for example `https://api.example.org/v1`) before building. The interface then switches to **Connected workspace**. Deployment steps are in [backend/infra/README.md](backend/infra/README.md). Deploying creates AWS resources and costs money, so do it only in an account you own.
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `app/`, `components/`, `lib/`, `public/`, `tests/` | Next.js frontend |
+| `backend/apps/api` | Local Fastify dev shell and Lambda handlers |
+| `backend/packages/*` | Engine, verifier and store adapters |
+| `backend/infra` | CDK stack |
+| `backend/docs` | Architecture, security, demo shot list, build log, evidence |
+| `video/` | Demo video sources |
+| `.kiro/` | Specs, steering, hook, agents, skills |
+
+## Limits
+
+- Synthetic data only. No production connectors, no arbitrary delete endpoints.
+- The case ID is a capability link, not authentication.
+- Case data is short-lived by design.
 
 ## Assets and license
 
-The Costume Contest turns erasure verification into a Halloween shadow theatre. The cemetery, harvest moon, gates, jack-o’-lanterns and hooded apparitions are drawn in Canvas. Reading a store reveals the evidence. The skull crypt opens during backup restoration and the destination grave splits only on a confirmed return. The four locations rearrange on small screens. The local score mixes chapel bells, a filing drawer, paper, a stone door and a creature snarl. The score ducks to near silence between the hinge and the apparition. The chapel score stays low through the retreat. The creature recordings come from Freedoom and the CC0 foley is by laleksic. [Recording credits](public/licenses/Cemetery-audio.txt) The ambience starts on arrival when the browser permits autoplay, or on the first ordinary interaction. The sound control remembers an explicit mute. DM Sans and Germania One are bundled locally under the SIL Open Font License. Lucide supplies interface icons. Their license notices are in [public/licenses](public/licenses). The project source is available under [MIT](LICENSE).
+The cemetery, harvest moon, gates, jack-o'-lanterns and apparitions are drawn in Canvas. The score mixes chapel bells, a filing drawer, paper, a stone door and a creature snarl. Creature recordings come from Freedoom and the CC0 foley is by laleksic ([recording credits](public/licenses/Cemetery-audio.txt)). DM Sans and Germania One are bundled under the SIL Open Font License. Lucide supplies the icons. License notices are in [public/licenses](public/licenses). The source is available under [MIT](LICENSE).
