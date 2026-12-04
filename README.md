@@ -2,7 +2,7 @@
 
 **Erase a customer record. Restore a backup. Then read the primary again to see whether the record came back.**
 
-[Live demo](https://afterimage.web.id) | [Demo video (under 3 min)](https://youtu.be/nv6ybJa3pjE) | [How Kiro was used](backend/docs/KIRO-USAGE.md) | [Security and privacy](backend/docs/SECURITY-PRIVACY.md) | [Demo shot list](backend/docs/DEMO.md) | [Build log](backend/docs/BUILD_LOG.md)
+[Live demo](https://afterimage.web.id) | [Demo video (under 3 min)](https://youtu.be/RFHbdcOuTEo) | [How Kiro was used](backend/docs/KIRO-USAGE.md) | [Security and privacy](backend/docs/SECURITY-PRIVACY.md) | [Demo shot list](backend/docs/DEMO.md) | [Build log](backend/docs/BUILD_LOG.md)
 
 Kiroween 2026, **Costume Contest**. A Halloween shadow theatre built around a real privacy problem: a deletion request can succeed in the primary database while copies survive in an analytics replica, a file export and a backup snapshot.
 
