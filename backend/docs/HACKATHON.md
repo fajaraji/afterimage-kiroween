@@ -1,4 +1,4 @@
-﻿# Kiroween 2026 submission and compliance checklist
+# Kiroween 2026 submission and compliance checklist
 Authoritative source: https://kiroween.devpost.com/rules (re-check before submission). This file is a checklist, not legal advice.
 
 - **Eligible period:** new project work created from Oct 30, 2026. Standard starter templates and libraries are allowed under the rules. Disclose other pre-existing code.
@@ -26,4 +26,4 @@ Authoritative source: https://kiroween.devpost.com/rules (re-check before submis
 - [ ] No claim of legal compliance, GDPR certification or universal erasure.
 
 ## Pre-existing assistance disclosure template
-"Project planning, initial specification documents, and a general-purpose repository scaffold were prepared with AI assistance during the eligible period. The frontend was built by a teammate with Codex. The backend was developed with Kiro as described in the Kiro usage write-up. Standard third-party packages are credited through package manifests and their licenses." Edit this to match what actually happened.
+"Project planning, initial specification documents, and a general-purpose repository scaffold were prepared with AI assistance during the eligible period. The frontend was built by a teammate with Kiro. The backend was developed with Kiro as described in the Kiro usage write-up. Standard third-party packages are credited through package manifests and their licenses." Edit this to match what actually happened.
